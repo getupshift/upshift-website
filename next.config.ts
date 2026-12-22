@@ -20,8 +20,9 @@ const nextConfig: NextConfig = {
     const rules: Array<{ source: string; destination: string }> = [];
     if (adminOrigin) {
       rules.push(
+        { source: "/admin/assets/:path*", destination: `${adminOrigin}/assets/:path*` },
         { source: "/admin", destination: `${adminOrigin}/` },
-        { source: "/admin/:path*", destination: `${adminOrigin}/:path*` }
+        { source: "/admin/:path*", destination: `${adminOrigin}/` }
       );
     }
     if (backendOrigin) {

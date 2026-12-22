@@ -1,7 +1,11 @@
 {
   "rewrites": [
     {
-      "source": "/((?!assets/|favicon\\.ico).*)",
+      "source": "/admin/assets/:path*",
+      "destination": "/assets/:path*"
+    },
+    {
+      "source": "/((?!assets/|admin/assets/|favicon\\.ico).*)",
       "destination": "/index.html"
     }
   ]
