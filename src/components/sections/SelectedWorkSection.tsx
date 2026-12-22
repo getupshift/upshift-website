@@ -12,19 +12,24 @@ import {
   workProjects,
   type WorkCategory,
 } from "@/data/work";
+import type { PublicWorkProject } from "@/lib/public-db";
 import { cn } from "@/lib/cn";
 
 export function SelectedWorkSection({
   showHeader = true,
+  projects,
 }: {
   showHeader?: boolean;
+  projects?: PublicWorkProject[];
 }) {
   const [category, setCategory] = useState<WorkCategory>("All");
+  const source: PublicWorkProject[] = projects && projects.length > 0 ? projects : workProjects;
+  const hasRealClientWork = source.some((p) => p.badge === "Client Project");
 
   const filtered =
     category === "All"
-      ? workProjects
-      : workProjects.filter((p) => p.category === category);
+      ? source
+      : source.filter((p) => p.category === category);
 
   return (
     <section
@@ -44,10 +49,20 @@ export function SelectedWorkSection({
             <Reveal delay={0.1}>
               <div className="max-w-md space-y-2">
                 <p className="text-sm leading-relaxed text-ink-muted">
-                  All showcase entries below are clearly labeled{" "}
-                  <span className="text-ink">demonstration concept studies</span>{" "}
-                  illustrating our visual and engineering direction until live
-                  client case studies are published.
+                  {hasRealClientWork ? (
+                    <>
+                      Featuring published{" "}
+                      <span className="text-ink">client projects</span>{" "}
+                      alongside clearly labeled demonstration concept studies.
+                    </>
+                  ) : (
+                    <>
+                      All showcase entries below are clearly labeled{" "}
+                      <span className="text-ink">demonstration concept studies</span>{" "}
+                      illustrating our visual and engineering direction until live
+                      client case studies are published.
+                    </>
+                  )}
                 </p>
               </div>
             </Reveal>
@@ -181,7 +196,7 @@ export function SelectedWorkSection({
               href="/work"
               className="group inline-flex items-center gap-2 rounded-full border border-white/[0.14] bg-white/[0.02] px-7 py-3.5 text-sm font-medium text-ink transition-all hover:border-lime/50 hover:bg-lime/[0.06]"
             >
-              View All Concept Studies
+              {hasRealClientWork ? "View All Work" : "View All Concept Studies"}
               <ArrowUpRight
                 size={15}
                 className="text-lime transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"

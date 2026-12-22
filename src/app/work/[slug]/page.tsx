@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, Info } from "lucide-react";
 import { FinalCtaSection } from "@/components/sections/FinalCtaSection";
 import { Reveal } from "@/components/motion/Reveal";
-import { getWorkBySlug, workProjects } from "@/data/work";
+import { workProjects } from "@/data/work";
+import { getPublicWorkProjects } from "@/lib/public-db";
 import { buildMetadata } from "@/lib/metadata";
 
 export async function generateStaticParams() {
@@ -17,10 +18,11 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const project = getWorkBySlug(slug);
+  const allProjects = await getPublicWorkProjects();
+  const project = allProjects.find((p) => p.slug === slug);
   if (!project) return {};
   return buildMetadata({
-    title: `${project.title} (Concept Study)`,
+    title: project.badge === "Concept Study" ? `${project.title} (Concept Study)` : project.title,
     description: project.summary,
     path: `/work/${project.slug}`,
   });
@@ -32,13 +34,14 @@ export default async function WorkDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const project = getWorkBySlug(slug);
+  const allProjects = await getPublicWorkProjects();
+  const project = allProjects.find((p) => p.slug === slug);
   if (!project) notFound();
 
   const nextIndex =
-    (workProjects.findIndex((p) => p.slug === project.slug) + 1) %
-    workProjects.length;
-  const nextProject = workProjects[nextIndex];
+    (allProjects.findIndex((p) => p.slug === project.slug) + 1) %
+    allProjects.length;
+  const nextProject = allProjects[nextIndex];
 
   return (
     <>

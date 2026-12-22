@@ -6,11 +6,8 @@ import { FinalCtaSection } from "@/components/sections/FinalCtaSection";
 import { SpotlightCard } from "@/components/motion/SpotlightCard";
 import { Reveal } from "@/components/motion/Reveal";
 import { JsonLd } from "@/components/seo/JsonLd";
-import {
-  SERVICE_CATEGORIES,
-  getServicesByCategory,
-  servicesData,
-} from "@/data/services";
+import { SERVICE_CATEGORIES } from "@/data/services";
+import { getPublicServices } from "@/lib/public-db";
 import { buildMetadata } from "@/lib/metadata";
 import { siteConfig } from "@/config/site";
 
@@ -21,12 +18,13 @@ export const metadata = buildMetadata({
   path: "/services",
 });
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const servicesList = await getPublicServices();
   const servicesJsonLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: `${siteConfig.name} Services`,
-    itemListElement: servicesData.map((s, idx) => ({
+    itemListElement: servicesList.map((s, idx) => ({
       "@type": "ListItem",
       position: idx + 1,
       item: {
@@ -55,7 +53,7 @@ export default function ServicesPage() {
       <section className="bg-[#050505] py-20 sm:py-28">
         <div className="mx-auto w-full space-y-24 px-5 sm:px-8 lg:px-12">
           {SERVICE_CATEGORIES.map((category) => {
-            const list = getServicesByCategory(category);
+            const list = servicesList.filter((s) => s.category === category);
             return (
               <div key={category} id={category.toLowerCase().replace(/[^a-z0-9]+/g, "-")}>
                 <div className="mb-10 flex items-end justify-between border-b border-white/[0.09] pb-4">

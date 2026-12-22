@@ -193,6 +193,7 @@ export async function POST(request: Request) {
   }
 
   const referenceId = `UP-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
+  const submittedAt = new Date().toISOString();
   const resendKey = process.env.RESEND_API_KEY?.trim();
   const toEmail = process.env.CONTACT_TO_EMAIL?.trim();
   const fromEmail =
@@ -201,114 +202,102 @@ export async function POST(request: Request) {
   const webhookUrl = process.env.CONTACT_WEBHOOK_URL?.trim();
   const webhookSecret = process.env.CONTACT_WEBHOOK_SECRET?.trim();
 
-  if (resendKey && toEmail) {
-    try {
-      const replyTo =
-        typeof normalized.value.webhookPayload.email === "string"
-          ? normalized.value.webhookPayload.email
-          : undefined;
+  const hasEmail = Boolean(resendKey && toEmail);
+  const hasWebhook = Boolean(webhookUrl);
 
-      const resendRes = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${resendKey}`,
+  if (!hasEmail && !hasWebhook) {
+    return NextResponse.json(
+      {
+        ok: false,
+        code: "NOT_CONFIGURED",
+        message:
+          "All form fields are valid, but live inquiry delivery is not connected yet because no email or webhook credentials are set in this environment.",
+      },
+      { status: 503 }
+    );
+  }
+
+  let savedToCrm = false;
+  let emailSent = false;
+
+  const tasks: Array<Promise<void>> = [];
+
+  if (hasWebhook) {
+    tasks.push(
+      (async () => {
+        const headers: Record<string, string> = {
           "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          from: fromEmail,
-          to: [toEmail],
-          ...(replyTo ? { reply_to: replyTo } : {}),
-          subject: `${normalized.value.subject} (${referenceId})`,
-          html: normalized.value.html,
-        }),
-      });
-
-      if (!resendRes.ok) {
-        return NextResponse.json(
-          {
-            ok: false,
-            code: "DELIVERY_FAILED",
-            message:
-              "We could not deliver your request through the email provider right now. Please try again later.",
-          },
-          { status: 502 }
-        );
-      }
-
-      return NextResponse.json({
-        ok: true,
-        referenceId,
-        message: "Thank you for reaching out. Your request has been delivered to our team.",
-      });
-    } catch {
-      return NextResponse.json(
-        {
-          ok: false,
-          code: "DELIVERY_FAILED",
-          message:
-            "A network error occurred while sending your request. Please try again shortly.",
-        },
-        { status: 502 }
-      );
-    }
+        };
+        if (webhookSecret) {
+          headers.Authorization = `Bearer ${webhookSecret}`;
+        }
+        const hookRes = await fetch(webhookUrl!, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            referenceId,
+            submittedAt,
+            ...normalized.value.webhookPayload,
+          }),
+          signal: AbortSignal.timeout(8000),
+        });
+        if (hookRes.ok) {
+          savedToCrm = true;
+        }
+      })().catch(() => {})
+    );
   }
 
-  if (webhookUrl) {
-    try {
-      const headers: Record<string, string> = {
-        "Content-Type": "application/json",
-      };
-      if (webhookSecret) {
-        headers.Authorization = `Bearer ${webhookSecret}`;
-      }
+  if (hasEmail) {
+    tasks.push(
+      (async () => {
+        const replyTo =
+          typeof normalized.value.webhookPayload.email === "string"
+            ? normalized.value.webhookPayload.email
+            : undefined;
 
-      const hookRes = await fetch(webhookUrl, {
-        method: "POST",
-        headers,
-        body: JSON.stringify({
-          referenceId,
-          submittedAt: new Date().toISOString(),
-          ...normalized.value.webhookPayload,
-        }),
-      });
-
-      if (!hookRes.ok) {
-        return NextResponse.json(
-          {
-            ok: false,
-            code: "DELIVERY_FAILED",
-            message:
-              "The configured inquiry webhook returned an error. Please try again later.",
+        const resendRes = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${resendKey}`,
+            "Content-Type": "application/json",
           },
-          { status: 502 }
-        );
-      }
-
-      return NextResponse.json({
-        ok: true,
-        referenceId,
-        message: "Thank you for reaching out. Your request has been delivered.",
-      });
-    } catch {
-      return NextResponse.json(
-        {
-          ok: false,
-          code: "DELIVERY_FAILED",
-          message:
-            "A network error occurred while forwarding your request. Please try again shortly.",
-        },
-        { status: 502 }
-      );
-    }
+          body: JSON.stringify({
+            from: fromEmail,
+            to: [toEmail],
+            ...(replyTo ? { reply_to: replyTo } : {}),
+            subject: `${normalized.value.subject} (${referenceId})`,
+            html: normalized.value.html,
+          }),
+          signal: AbortSignal.timeout(10000),
+        });
+        if (resendRes.ok) {
+          emailSent = true;
+        }
+      })().catch(() => {})
+    );
   }
 
-  return NextResponse.json(
-    {
-      ok: false,
-      code: "NOT_CONFIGURED",
-      message:
-        "All form fields are valid, but live inquiry delivery is not connected yet because no email or webhook credentials are set in this environment.",
-    },
-    { status: 503 }
-  );
+  await Promise.allSettled(tasks);
+
+  if (!savedToCrm && !emailSent) {
+    return NextResponse.json(
+      {
+        ok: false,
+        code: "DELIVERY_FAILED",
+        message:
+          "We could not deliver your request right now. Please try again shortly.",
+      },
+      { status: 502 }
+    );
+  }
+
+  return NextResponse.json({
+    ok: true,
+    referenceId,
+    savedToCrm,
+    emailSent,
+    message:
+      "Thank you for reaching out. Your request has been received by our team.",
+  });
 }

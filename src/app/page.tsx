@@ -10,7 +10,12 @@ import { TestimonialsSection } from "@/components/sections/TestimonialsSection";
 import { FaqSection } from "@/components/sections/FaqSection";
 import { FinalCtaSection } from "@/components/sections/FinalCtaSection";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { faqItems } from "@/data/faqs";
+import {
+  getPublicFaqs,
+  getPublicServices,
+  getPublicTestimonials,
+  getPublicWorkProjects,
+} from "@/lib/public-db";
 import { buildMetadata } from "@/lib/metadata";
 
 export const metadata = buildMetadata({
@@ -29,7 +34,14 @@ export const metadata = buildMetadata({
   ],
 });
 
-export default function HomePage() {
+export default async function HomePage() {
+  const [projects, testimonials, services, faqItems] = await Promise.all([
+    getPublicWorkProjects(),
+    getPublicTestimonials(),
+    getPublicServices(),
+    getPublicFaqs(),
+  ]);
+
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -49,13 +61,13 @@ export default function HomePage() {
       <HeroSection />
       <CinematicScrollSection />
       <ValuePropSection />
-      <ServicesSection />
+      <ServicesSection services={services} />
       <WhyChooseUsSection />
       <ProcessSection />
-      <SelectedWorkSection />
+      <SelectedWorkSection projects={projects} />
       <TechEcosystemSection />
-      <TestimonialsSection />
-      <FaqSection />
+      <TestimonialsSection testimonials={testimonials} />
+      <FaqSection items={faqItems} />
       <FinalCtaSection />
     </>
   );

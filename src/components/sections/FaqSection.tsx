@@ -5,11 +5,12 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Minus, Plus } from "lucide-react";
 import { Reveal } from "@/components/motion/Reveal";
 import { SectionEyebrow } from "@/components/seo/JsonLd";
-import { faqItems } from "@/data/faqs";
+import { faqItems, type FaqItem } from "@/data/faqs";
 import { cn } from "@/lib/cn";
 
-export function FaqSection() {
-  const [openId, setOpenId] = useState<string | null>(faqItems[0].id);
+export function FaqSection({ items }: { items?: FaqItem[] }) {
+  const list = items && items.length > 0 ? items : faqItems;
+  const [openId, setOpenId] = useState<string | null>(list[0]?.id ?? null);
 
   return (
     <section
@@ -34,7 +35,7 @@ export function FaqSection() {
 
           <div className="lg:col-span-7">
             <div className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
-              {faqItems.map((item, idx) => {
+              {list.map((item, idx) => {
                 const isOpen = openId === item.id;
                 const buttonId = `faq-trigger-${item.id}`;
                 const panelId = `faq-panel-${item.id}`;

@@ -5,7 +5,8 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { FinalCtaSection } from "@/components/sections/FinalCtaSection";
 import { Reveal } from "@/components/motion/Reveal";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { getServiceBySlug, servicesData } from "@/data/services";
+import { servicesData } from "@/data/services";
+import { getPublicServices } from "@/lib/public-db";
 import { buildMetadata } from "@/lib/metadata";
 import { siteConfig } from "@/config/site";
 
@@ -19,7 +20,8 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const service = getServiceBySlug(slug);
+  const allServices = await getPublicServices();
+  const service = allServices.find((s) => s.slug === slug);
   if (!service) return {};
   return buildMetadata({
     title: service.title,
@@ -34,7 +36,8 @@ export default async function ServiceDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const service = getServiceBySlug(slug);
+  const allServices = await getPublicServices();
+  const service = allServices.find((s) => s.slug === slug);
   if (!service) notFound();
 
   const jsonLd = {
@@ -52,7 +55,7 @@ export default async function ServiceDetailPage({
     url: `${siteConfig.siteUrl}/services/${service.slug}`,
   };
 
-  const otherServices = servicesData.filter((s) => s.slug !== service.slug);
+  const otherServices = allServices.filter((s) => s.slug !== service.slug);
 
   return (
     <>

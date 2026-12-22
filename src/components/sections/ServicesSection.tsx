@@ -69,28 +69,33 @@ const FILTER_TABS: Array<"All" | ServiceCategory> = [
   ...SERVICE_CATEGORIES,
 ];
 
-export function ServicesSection() {
+export function ServicesSection({
+  services,
+}: {
+  services?: ServiceItem[];
+}) {
+  const catalog = services && services.length > 0 ? services : servicesData;
   const [categoryFilter, setCategoryFilter] = useState<"All" | ServiceCategory>(
     "AI & Automation"
   );
-  const [selectedSlug, setSelectedSlug] = useState<string>(servicesData[0].slug);
+  const [selectedSlug, setSelectedSlug] = useState<string>(catalog[0].slug);
 
   const visibleServices =
     categoryFilter === "All"
-      ? servicesData
-      : servicesData.filter((s) => s.category === categoryFilter);
+      ? catalog
+      : catalog.filter((s) => s.category === categoryFilter);
 
   const activeService =
     visibleServices.find((s) => s.slug === selectedSlug) ??
     visibleServices[0] ??
-    servicesData[0];
+    catalog[0];
 
   const handleCategoryChange = (cat: "All" | ServiceCategory) => {
     setCategoryFilter(cat);
     const nextList =
       cat === "All"
-        ? servicesData
-        : servicesData.filter((s) => s.category === cat);
+        ? catalog
+        : catalog.filter((s) => s.category === cat);
     if (nextList[0] && !nextList.some((s) => s.slug === selectedSlug)) {
       setSelectedSlug(nextList[0].slug);
     }
