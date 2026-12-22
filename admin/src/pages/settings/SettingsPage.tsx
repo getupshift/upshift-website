@@ -1,5 +1,20 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Shield, Users, Plug, KeyRound, Activity, Bell, Palette, Plus, Edit3, Trash2 } from "lucide-react";
+import {
+  Shield,
+  Users,
+  Plug,
+  KeyRound,
+  Activity,
+  Bell,
+  Palette,
+  Plus,
+  Edit3,
+  Trash2,
+  Copy,
+  Check,
+  Eye,
+  EyeOff,
+} from "lucide-react";
 import { ROLE_LABELS, ROLE_DESCRIPTIONS } from "../../../../shared/permissions.ts";
 import { ROLE_SLUGS, type RoleSlug } from "../../../../shared/constants.ts";
 import type { ActivityLog, ProfileSummary, VideoProviderStatus } from "../../../../shared/types/index.ts";
@@ -23,7 +38,7 @@ interface IntegrationStatus {
 export function SettingsPage() {
   const { user, can } = useAuth();
   const { notify } = useToast();
-  const [tab, setTab] = useState<SettingsTab>("general");
+  const [tab, setTab] = useState<SettingsTab>(() => (can("settings.read") ? "general" : "security"));
   const [team, setTeam] = useState<ProfileSummary[]>([]);
   const [logs, setLogs] = useState<ActivityLog[]>([]);
   const [integrations, setIntegrations] = useState<IntegrationStatus | null>(null);
@@ -94,21 +109,23 @@ export function SettingsPage() {
     }
   };
 
-  const tabs: Array<{ id: SettingsTab; label: string; icon: typeof Shield }> = [
-    { id: "general", label: "General", icon: Shield },
-    { id: "branding", label: "Branding", icon: Palette },
-    { id: "team", label: "Team & Roles", icon: Users },
-    { id: "notifications", label: "Notifications", icon: Bell },
-    { id: "integrations", label: "Integrations", icon: Plug },
-    { id: "security", label: "Security & Logs", icon: KeyRound },
+  const tabs: Array<{ id: SettingsTab; label: string; icon: typeof Shield; visible: boolean }> = [
+    { id: "general", label: "General", icon: Shield, visible: can("settings.read") },
+    { id: "branding", label: "Branding", icon: Palette, visible: can("settings.read") },
+    { id: "team", label: "Team & Roles", icon: Users, visible: can("team.read") },
+    { id: "notifications", label: "Notifications", icon: Bell, visible: can("settings.read") },
+    { id: "integrations", label: "Integrations", icon: Plug, visible: can("settings.read") },
+    { id: "security", label: can("audit.read") ? "Security & Logs" : "Security", icon: KeyRound, visible: true },
   ];
+
+  const visibleTabs = tabs.filter((t) => t.visible);
 
   return (
     <>
       <PageHeader title="Settings" subtitle="Manage team access, integrations, security audit logs, and agency defaults." />
 
       <div className="tabs" style={{ marginBottom: 18, flexWrap: "wrap" }}>
-        {tabs.map((t) => {
+        {visibleTabs.map((t) => {
           const Icon = t.icon;
           return (
             <button key={t.id} type="button" className={`tab-btn ${tab === t.id ? "active" : ""}`} onClick={() => setTab(t.id)}>
@@ -168,7 +185,7 @@ export function SettingsPage() {
             </div>
             {can("team.manage") && (
               <button type="button" className="btn btn-primary btn-sm" onClick={() => setInviteOpen(true)}>
-                <Plus size={14} /> Invite Member
+                <Plus size={14} /> Add Member
               </button>
             )}
           </div>
@@ -438,37 +455,145 @@ function InviteMemberModal({ onClose, onInvited }: { onClose: () => void; onInvi
   const [designation, setDesignation] = useState("");
   const [roleSlug, setRoleSlug] = useState<RoleSlug>("editor");
   const [busy, setBusy] = useState(false);
+  const [showPassword, setShowPassword] = useState(true);
+  const [copiedField, setCopiedField] = useState<"email" | "password" | "both" | null>(null);
+  const [createdCreds, setCreatedCreds] = useState<{
+    member: ProfileSummary;
+    temporaryPassword: string;
+  } | null>(null);
 
   const allowedRoles = ROLE_SLUGS.filter((r) => user?.roleSlug === "super_admin" || r !== "super_admin");
+
+  const copyText = async (value: string, field: "email" | "password" | "both") => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedField(field);
+      notify("Copied to clipboard.", "success");
+      window.setTimeout(() => setCopiedField(null), 1800);
+    } catch {
+      notify("Could not access clipboard — copy manually.", "error");
+    }
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setBusy(true);
     try {
-      await api.post("/settings/team/invite", { fullName, email, designation, roleSlug });
-      notify("Invite sent successfully.", "success");
-      onInvited();
+      const res = await api.post<{ member: ProfileSummary; temporaryPassword: string }>(
+        "/settings/team/create",
+        { fullName, email, designation, roleSlug }
+      );
+      setCreatedCreds(res.data);
+      notify(`Created account for ${res.data.member.fullName}.`, "success");
     } catch (err) {
-      notify(err instanceof Error ? err.message : "Invite failed.", "error");
+      notify(err instanceof Error ? err.message : "Could not create user.", "error");
     } finally {
       setBusy(false);
     }
   };
 
+  const finish = () => {
+    setCreatedCreds(null);
+    onInvited();
+  };
+
+  if (createdCreds) {
+    const both = `Email: ${createdCreds.member.email}\nPassword: ${createdCreds.temporaryPassword}`;
+    return (
+      <Modal
+        title="Team Member Created"
+        onClose={finish}
+        footer={
+          <>
+            <button type="button" className="btn btn-secondary" onClick={() => void copyText(both, "both")}>
+              {copiedField === "both" ? <Check size={14} /> : <Copy size={14} />} Copy Both
+            </button>
+            <button type="button" className="btn btn-primary" onClick={finish}>
+              Done
+            </button>
+          </>
+        }
+      >
+        <div className="stack">
+          <div className="banner banner-warning" style={{ marginBottom: 0 }}>
+            <strong>Save or share these credentials now.</strong> For security, this generated password is shown only once and is not stored in plain text.
+          </div>
+
+          <div className="stack-sm">
+            <div className="subtle">Member</div>
+            <div style={{ fontWeight: 600 }}>
+              {createdCreds.member.fullName}{" "}
+              <Badge tone="blue">{createdCreds.member.roleName}</Badge>
+            </div>
+          </div>
+
+          <Field label="Email (Login ID)">
+            <div className="row">
+              <input className="input mono" value={createdCreds.member.email} readOnly />
+              <button
+                type="button"
+                className="btn btn-secondary btn-icon"
+                onClick={() => void copyText(createdCreds.member.email, "email")}
+                aria-label="Copy email"
+              >
+                {copiedField === "email" ? <Check size={15} color="var(--success)" /> : <Copy size={15} />}
+              </button>
+            </div>
+          </Field>
+
+          <Field
+            label="Generated Password"
+            hint="After signing in, the user can keep this password or change it under Settings → Security."
+          >
+            <div className="row">
+              <input
+                className="input mono"
+                type={showPassword ? "text" : "password"}
+                value={createdCreds.temporaryPassword}
+                readOnly
+              />
+              <button
+                type="button"
+                className="btn btn-secondary btn-icon"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary btn-icon"
+                onClick={() => void copyText(createdCreds.temporaryPassword, "password")}
+                aria-label="Copy password"
+              >
+                {copiedField === "password" ? <Check size={15} color="var(--success)" /> : <Copy size={15} />}
+              </button>
+            </div>
+          </Field>
+        </div>
+      </Modal>
+    );
+  }
+
   return (
     <Modal
-      title="Invite Team Member"
+      title="Add Team Member"
       onClose={onClose}
       footer={
         <>
           <button type="button" className="btn btn-secondary" onClick={onClose}>Cancel</button>
-          <button type="submit" form="inv-form" className="btn btn-primary" disabled={busy}>{busy ? "Sending..." : "Send Invite"}</button>
+          <button type="submit" form="inv-form" className="btn btn-primary" disabled={busy}>
+            {busy ? "Creating..." : "Create User & Generate Password"}
+          </button>
         </>
       }
     >
       <form id="inv-form" onSubmit={handleSubmit} className="stack">
+        <div className="banner banner-info" style={{ marginBottom: 0 }}>
+          A secure password will be generated immediately and shown once — no confirmation email required.
+        </div>
         <Field label="Full Name *"><input className="input" value={fullName} onChange={(e) => setFullName(e.target.value)} required /></Field>
-        <Field label="Email Address *"><input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></Field>
+        <Field label="Email Address (Gmail / Work Email) *"><input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></Field>
         <Field label="Designation"><input className="input" value={designation} onChange={(e) => setDesignation(e.target.value)} placeholder="e.g. Project Manager" /></Field>
         <Field label="Role" hint={ROLE_DESCRIPTIONS[roleSlug]}>
           <select className="select" value={roleSlug} onChange={(e) => setRoleSlug(e.target.value as RoleSlug)}>

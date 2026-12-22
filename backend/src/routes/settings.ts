@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import crypto from "node:crypto";
 import { inviteMemberSchema, updateMemberSchema } from "../../../shared/schemas/index.js";
 import { env } from "../config/env.js";
 import { getAdminClient } from "../lib/supabase.js";
@@ -13,6 +14,30 @@ export const settingsRoutes = new Hono();
 
 settingsRoutes.use("*", requireAuth);
 
+/** Cryptographically random, unambiguous 14-char password satisfying password rules. */
+function generateTempPassword(): string {
+  const upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+  const lower = "abcdefghijkmnopqrstuvwxyz";
+  const digits = "23456789";
+  const symbols = "!@#$%&*";
+  const all = upper + lower + digits + symbols;
+
+  const chars: string[] = [
+    upper[crypto.randomInt(upper.length)],
+    lower[crypto.randomInt(lower.length)],
+    digits[crypto.randomInt(digits.length)],
+    symbols[crypto.randomInt(symbols.length)],
+  ];
+  while (chars.length < 14) {
+    chars.push(all[crypto.randomInt(all.length)]);
+  }
+  for (let i = chars.length - 1; i > 0; i -= 1) {
+    const j = crypto.randomInt(i + 1);
+    [chars[i], chars[j]] = [chars[j], chars[i]];
+  }
+  return chars.join("");
+}
+
 // ─── TEAM MEMBERS ───
 settingsRoutes.get("/team", requirePermission("team.read", "leads.read", "projects.read"), async (c) => {
   const db = getAdminClient();
@@ -22,6 +47,79 @@ settingsRoutes.get("/team", requirePermission("team.read", "leads.read", "projec
     .order("created_at", { ascending: true });
   if (error) return fail(c, 500, "DB_ERROR", "Failed to load team members.");
   return ok(c, (data ?? []).map((r) => mapProfile(r as Record<string, unknown>)));
+});
+
+// Create user immediately with CSPRNG password (no email rate limit; password returned once)
+settingsRoutes.post("/team/create", requirePermission("team.manage"), async (c) => {
+  const auth = c.get("auth");
+  const body = await c.req.json().catch(() => null);
+  const parsed = inviteMemberSchema.safeParse(body);
+  if (!parsed.success) {
+    return fail(c, 400, "VALIDATION_ERROR", "Review member details.", zodFieldErrors(parsed.error.issues));
+  }
+
+  if (parsed.data.roleSlug === "super_admin" && auth.user.roleSlug !== "super_admin") {
+    return fail(c, 403, "FORBIDDEN", "Only a Super Admin can create another Super Admin.");
+  }
+
+  const email = parsed.data.email.toLowerCase();
+  const db = getAdminClient();
+  const { data: role } = await db
+    .from("roles")
+    .select("id, slug, name")
+    .eq("slug", parsed.data.roleSlug)
+    .single();
+  if (!role) return fail(c, 400, "INVALID_ROLE", "Role not found.");
+
+  const temporaryPassword = generateTempPassword();
+  const { data: created, error: createErr } = await db.auth.admin.createUser({
+    email,
+    password: temporaryPassword,
+    email_confirm: true,
+    user_metadata: { full_name: parsed.data.fullName },
+  });
+
+  if (createErr || !created.user) {
+    const msg = createErr?.message || "Could not create user account.";
+    const isDup = /already|exists|registered/i.test(msg);
+    return fail(c, isDup ? 409 : 400, isDup ? "EMAIL_EXISTS" : "CREATE_FAILED", msg);
+  }
+
+  const { data: profile, error: profErr } = await db
+    .from("profiles")
+    .insert({
+      id: created.user.id,
+      email,
+      full_name: parsed.data.fullName,
+      designation: parsed.data.designation || null,
+      role_id: role.id,
+      is_active: true,
+    })
+    .select("id, email, full_name, avatar_url, designation, role_id, is_active, last_login_at, created_at, roles(slug, name)")
+    .single();
+
+  if (profErr || !profile) {
+    await db.auth.admin.deleteUser(created.user.id);
+    return fail(c, 500, "PROFILE_CREATE_FAILED", "Failed to save member profile. Rolled back auth user.");
+  }
+
+  await logActivity({
+    actorId: auth.user.id,
+    action: "team.created",
+    entityType: "profile",
+    entityId: profile.id,
+    summary: `Created team member ${parsed.data.fullName} (${email}) as ${role.name}.`,
+    ip: getClientIp(c.req.raw.headers),
+  });
+
+  return ok(
+    c,
+    {
+      member: mapProfile(profile as Record<string, unknown>),
+      temporaryPassword,
+    },
+    201
+  );
 });
 
 settingsRoutes.post("/team/invite", requirePermission("team.manage"), async (c) => {

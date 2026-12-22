@@ -90,7 +90,7 @@ function RouterGate() {
                   <Route path="/media" element={<Protected permission="media.read"><MediaPage /></Protected>} />
                   <Route path="/video-studio" element={<Protected permission="video.read"><VideoStudioPage /></Protected>} />
                   <Route path="/video-studio/:id" element={<Protected permission="video.read"><VideoProjectDetailPage /></Protected>} />
-                  <Route path="/settings" element={<Protected permission="settings.read"><SettingsPage /></Protected>} />
+                  <Route path="/settings" element={<Protected><SettingsPage /></Protected>} />
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
               </Suspense>

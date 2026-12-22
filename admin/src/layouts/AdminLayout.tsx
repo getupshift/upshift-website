@@ -57,7 +57,7 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
   },
   {
     title: "System",
-    items: [{ to: "/settings", label: "Settings", icon: Settings, permission: "settings.read" }],
+    items: [{ to: "/settings", label: "Settings", icon: Settings }],
   },
 ];
 
