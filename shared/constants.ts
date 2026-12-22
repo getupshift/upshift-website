@@ -100,6 +100,7 @@ export type MediaAssetType = (typeof MEDIA_ASSET_TYPES)[number];
 export const MEDIA_FOLDERS = [
   "general",
   "services",
+  "products",
   "portfolio",
   "testimonials",
   "projects",
@@ -109,6 +110,150 @@ export const MEDIA_FOLDERS = [
   "audio",
   "documents",
 ] as const;
+
+export const PRODUCT_STATUSES = [
+  "live",
+  "beta",
+  "prototype",
+  "in_development",
+  "coming_soon",
+] as const;
+export type ProductStatus = (typeof PRODUCT_STATUSES)[number];
+
+export const PRODUCT_STATUS_META: Record<
+  ProductStatus,
+  {
+    label: string;
+    tone: "green" | "blue" | "purple" | "amber" | "neutral";
+    description: string;
+    isAvailable: boolean;
+  }
+> = {
+  live: {
+    label: "Live",
+    tone: "green",
+    description: "Generally available for production use.",
+    isAvailable: true,
+  },
+  beta: {
+    label: "Beta",
+    tone: "blue",
+    description: "Available to early-access partners in active testing.",
+    isAvailable: true,
+  },
+  prototype: {
+    label: "Prototype",
+    tone: "purple",
+    description: "Interactive concept build validating core workflows.",
+    isAvailable: false,
+  },
+  in_development: {
+    label: "In Development",
+    tone: "amber",
+    description: "Actively being engineered ahead of beta access.",
+    isAvailable: false,
+  },
+  coming_soon: {
+    label: "Coming Soon",
+    tone: "neutral",
+    description: "Planned product open for discovery and early-access signups.",
+    isAvailable: false,
+  },
+};
+
+export const PRODUCT_CATEGORIES = [
+  "AI Assistants",
+  "Voice & Scheduling",
+  "Workflow Automation",
+  "Analytics & Reporting",
+  "Operations",
+  "Developer Tools",
+] as const;
+
+export const PRODUCT_MOCKUP_VARIANTS = [
+  "chat",
+  "reception",
+  "automate",
+  "insights",
+  "generic",
+] as const;
+export type ProductMockupVariant = (typeof PRODUCT_MOCKUP_VARIANTS)[number];
+
+export const PRODUCT_PRICING_MODES = [
+  "custom_quote",
+  "tiers",
+  "free_beta",
+  "waitlist",
+] as const;
+export type ProductPricingMode = (typeof PRODUCT_PRICING_MODES)[number];
+
+export const PRODUCT_PRICING_MODE_LABELS: Record<ProductPricingMode, string> = {
+  custom_quote: "Custom Quote",
+  tiers: "Pricing Tiers",
+  free_beta: "Free Beta Access",
+  waitlist: "Early Access / Waitlist",
+};
+
+export const PRODUCT_CTA_MODES = [
+  "demo",
+  "waitlist",
+  "demo_and_waitlist",
+  "external",
+] as const;
+export type ProductCtaMode = (typeof PRODUCT_CTA_MODES)[number];
+
+export const DEMO_REQUEST_STATUSES = [
+  "new",
+  "contacted",
+  "scheduled",
+  "completed",
+  "archived",
+] as const;
+export type DemoRequestStatus = (typeof DEMO_REQUEST_STATUSES)[number];
+
+export const DEMO_REQUEST_STATUS_META: Record<
+  DemoRequestStatus,
+  { label: string; tone: "blue" | "neutral" | "indigo" | "green" | "amber" }
+> = {
+  new: { label: "New", tone: "blue" },
+  contacted: { label: "Contacted", tone: "neutral" },
+  scheduled: { label: "Scheduled", tone: "indigo" },
+  completed: { label: "Completed", tone: "green" },
+  archived: { label: "Archived", tone: "amber" },
+};
+
+export const PREFERRED_CONTACT_METHODS = [
+  "email",
+  "phone",
+  "whatsapp",
+  "video_call",
+] as const;
+export type PreferredContactMethod = (typeof PREFERRED_CONTACT_METHODS)[number];
+
+export const PREFERRED_CONTACT_LABELS: Record<PreferredContactMethod, string> = {
+  email: "Email",
+  phone: "Phone Call",
+  whatsapp: "WhatsApp",
+  video_call: "Video Call",
+};
+
+export const WAITLIST_STATUSES = [
+  "waiting",
+  "invited",
+  "onboarded",
+  "archived",
+] as const;
+export type WaitlistStatus = (typeof WAITLIST_STATUSES)[number];
+
+export const WAITLIST_STATUS_META: Record<
+  WaitlistStatus,
+  { label: string; tone: "blue" | "indigo" | "green" | "neutral" }
+> = {
+  waiting: { label: "Waiting", tone: "blue" },
+  invited: { label: "Invited", tone: "indigo" },
+  onboarded: { label: "Onboarded", tone: "green" },
+  archived: { label: "Archived", tone: "neutral" },
+};
 
 export const VIDEO_ASPECT_RATIOS = ["9:16", "16:9", "1:1"] as const;
 export type VideoAspectRatio = (typeof VIDEO_ASPECT_RATIOS)[number];

@@ -20,6 +20,7 @@ const LeadDetailPage = lazy(() => import("./pages/leads/LeadDetailPage.tsx").the
 const ProjectsPage = lazy(() => import("./pages/projects/ProjectsPage.tsx").then((m) => ({ default: m.ProjectsPage })));
 const ProjectDetailPage = lazy(() => import("./pages/projects/ProjectDetailPage.tsx").then((m) => ({ default: m.ProjectDetailPage })));
 const ServicesPage = lazy(() => import("./pages/services/ServicesPage.tsx").then((m) => ({ default: m.ServicesPage })));
+const ProductsPage = lazy(() => import("./pages/products/ProductsPage.tsx").then((m) => ({ default: m.ProductsPage })));
 const PortfolioPage = lazy(() => import("./pages/portfolio/PortfolioPage.tsx").then((m) => ({ default: m.PortfolioPage })));
 const TestimonialsPage = lazy(() => import("./pages/testimonials/TestimonialsPage.tsx").then((m) => ({ default: m.TestimonialsPage })));
 const CmsPage = lazy(() => import("./pages/cms/CmsPage.tsx").then((m) => ({ default: m.CmsPage })));
@@ -84,6 +85,7 @@ function RouterGate() {
                   <Route path="/projects" element={<Protected permission="projects.read"><ProjectsPage /></Protected>} />
                   <Route path="/projects/:id" element={<Protected permission="projects.read"><ProjectDetailPage /></Protected>} />
                   <Route path="/services" element={<Protected permission="services.read"><ServicesPage /></Protected>} />
+                  <Route path="/products" element={<Protected permission="products.read"><ProductsPage /></Protected>} />
                   <Route path="/portfolio" element={<Protected permission="portfolio.read"><PortfolioPage /></Protected>} />
                   <Route path="/testimonials" element={<Protected permission="testimonials.read"><TestimonialsPage /></Protected>} />
                   <Route path="/cms" element={<Protected permission="cms.read"><CmsPage /></Protected>} />

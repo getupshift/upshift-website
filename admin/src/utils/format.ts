@@ -62,3 +62,12 @@ export function slugifyInput(raw: string): string {
     .replace(/^-+|-+$/g, "")
     .slice(0, 100);
 }
+
+/** Resolves a public website path properly both in local dev (:3001 -> :3000) and production. */
+export function publicSiteHref(path: string): string {
+  const normalized = path.startsWith("/") ? path : `/${path}`;
+  if (typeof window !== "undefined" && window.location.port === "3001") {
+    return `${window.location.protocol}//${window.location.hostname}:3000${normalized}`;
+  }
+  return normalized;
+}

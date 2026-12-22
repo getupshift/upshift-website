@@ -5,6 +5,7 @@ import {
   Users,
   FolderKanban,
   Briefcase,
+  Package,
   Layers,
   MessageSquareQuote,
   FileEdit,
@@ -22,7 +23,7 @@ import type { Permission } from "../../../shared/permissions.ts";
 import { UpshiftLogo } from "../assets/UpshiftLogo.tsx";
 import { useAuth } from "../hooks/useAuth.tsx";
 import { api } from "../services/api.ts";
-import { formatRelativeTime, getInitials } from "../utils/format.ts";
+import { formatRelativeTime, getInitials, publicSiteHref } from "../utils/format.ts";
 
 interface NavItem {
   to: string;
@@ -45,6 +46,7 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
     title: "Content & Brand",
     items: [
       { to: "/services", label: "Services", icon: Briefcase, permission: "services.read" },
+      { to: "/products", label: "Products", icon: Package, permission: "products.read" },
       { to: "/portfolio", label: "Portfolio", icon: Layers, permission: "portfolio.read" },
       { to: "/testimonials", label: "Testimonials", icon: MessageSquareQuote, permission: "testimonials.read" },
       { to: "/cms", label: "Website CMS", icon: FileEdit, permission: "cms.read" },
@@ -182,7 +184,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
 
           <div className="topbar-right" style={{ position: "relative" }}>
             <a
-              href="/"
+              href={publicSiteHref("/")}
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-ghost btn-sm"

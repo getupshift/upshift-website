@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
 import { motion, useMotionValue, useSpring } from "framer-motion";
 
 function subscribePointer(callback: () => void) {
@@ -25,6 +26,8 @@ function getPointerEnabled(): boolean {
  * GPU-composited desktop-only pointer accent (scale/transform only — zero layout thrash).
  */
 export function CustomCursor() {
+  const pathname = usePathname();
+  const isLightPage = pathname.startsWith("/products");
   const enabled = useSyncExternalStore(
     subscribePointer,
     getPointerEnabled,
@@ -90,10 +93,16 @@ export function CustomCursor() {
           opacity: visible ? 1 : 0,
           scale: active ? 1.6 : 1,
           borderColor: active
-            ? "rgba(209, 240, 51, 0.78)"
-            : "rgba(255, 255, 255, 0.28)",
+            ? isLightPage
+              ? "rgba(78, 99, 0, 0.72)"
+              : "rgba(209, 240, 51, 0.78)"
+            : isLightPage
+              ? "rgba(15, 23, 42, 0.28)"
+              : "rgba(255, 255, 255, 0.28)",
           backgroundColor: active
-            ? "rgba(209, 240, 51, 0.06)"
+            ? isLightPage
+              ? "rgba(209, 240, 51, 0.16)"
+              : "rgba(209, 240, 51, 0.06)"
             : "rgba(255, 255, 255, 0)",
         }}
         transition={{ duration: 0.16, ease: "easeOut" }}
@@ -111,7 +120,11 @@ export function CustomCursor() {
           scale: active ? 0 : 1,
         }}
         transition={{ duration: 0.12 }}
-        className="fixed left-0 top-0 h-1.5 w-1.5 rounded-full bg-lime will-change-transform"
+        className={
+          isLightPage
+            ? "fixed left-0 top-0 h-1.5 w-1.5 rounded-full bg-slate-900 will-change-transform"
+            : "fixed left-0 top-0 h-1.5 w-1.5 rounded-full bg-lime will-change-transform"
+        }
       />
     </div>
   );

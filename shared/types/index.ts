@@ -1,9 +1,15 @@
 import type {
   CmsSectionKey,
   DeliverableStatus,
+  DemoRequestStatus,
   LeadSource,
   LeadStatus,
   MediaAssetType,
+  PreferredContactMethod,
+  ProductCtaMode,
+  ProductMockupVariant,
+  ProductPricingMode,
+  ProductStatus,
   ProjectPriority,
   ProjectStatus,
   PublishStatus,
@@ -13,6 +19,7 @@ import type {
   VideoGenerationStatus,
   VideoSceneStatus,
   VideoStyle,
+  WaitlistStatus,
 } from "../constants.js";
 import type { Permission } from "../permissions.js";
 
@@ -423,4 +430,123 @@ export interface DashboardAnalytics {
   recentActivities: ActivityLog[];
   recentVideoProjects: VideoProject[];
   hasDemoRecords: boolean;
+}
+
+export interface ProductScreenshot {
+  id: string;
+  mediaAssetId?: string | null;
+  url: string;
+  title: string;
+  caption?: string;
+  alt: string;
+}
+
+export interface ProductFeature {
+  title: string;
+  description: string;
+  icon?: string;
+}
+
+export interface ProductStep {
+  step: string;
+  title: string;
+  description: string;
+}
+
+export interface ProductFaq {
+  question: string;
+  answer: string;
+}
+
+export interface ProductPricingTier {
+  name: string;
+  price: string;
+  period?: string;
+  description: string;
+  features: string[];
+  highlighted?: boolean;
+  ctaLabel?: string;
+}
+
+export interface ProductRecord {
+  id: string;
+  name: string;
+  slug: string;
+  tagline: string;
+  shortDescription: string;
+  overview: string;
+  category: string;
+  productStatus: ProductStatus;
+  isPublished: boolean;
+  isArchived: boolean;
+  isFeatured: boolean;
+  sortOrder: number;
+  coverImageId: string | null;
+  coverImageUrl: string | null;
+  mockupVariant: ProductMockupVariant;
+  screenshots: ProductScreenshot[];
+  demoVideoUrl: string | null;
+  demoUrl: string | null;
+  problemStatement: string;
+  solutionStatement: string;
+  features: ProductFeature[];
+  howItWorks: ProductStep[];
+  faqs: ProductFaq[];
+  pricingMode: ProductPricingMode;
+  pricingLabel: string | null;
+  pricingNote: string | null;
+  pricingTiers: ProductPricingTier[];
+  primaryCtaLabel: string;
+  primaryCtaHref: string | null;
+  secondaryCtaLabel: string;
+  secondaryCtaHref: string | null;
+  ctaMode: ProductCtaMode;
+  seoTitle: string | null;
+  seoDescription: string | null;
+  createdBy: string | null;
+  updatedBy: string | null;
+  publishedAt: string | null;
+  archivedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DemoRequest {
+  id: string;
+  referenceId: string | null;
+  name: string;
+  businessEmail: string;
+  company: string;
+  productId: string | null;
+  productName: string;
+  productSlug: string | null;
+  requirements: string;
+  preferredContactMethod: PreferredContactMethod;
+  contactDetail: string | null;
+  status: DemoRequestStatus;
+  internalNotes: string | null;
+  assignedTo: string | null;
+  assignedMember?: { id: string; fullName: string; email: string } | null;
+  consentAccepted: boolean;
+  consentTimestamp: string | null;
+  sourcePage: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface WaitlistEntry {
+  id: string;
+  email: string;
+  name: string | null;
+  company: string | null;
+  productId: string | null;
+  productSlug: string;
+  productName: string;
+  notes: string | null;
+  status: WaitlistStatus;
+  consentAccepted: boolean;
+  consentTimestamp: string | null;
+  sourcePage: string | null;
+  createdAt: string;
+  updatedAt: string;
 }

@@ -4,9 +4,11 @@ import { servicesData } from "@/data/services";
 import { workProjects } from "@/data/work";
 import { insightsArticles } from "@/data/insights";
 import { blogPosts } from "@/data/blog";
+import { getPublicProducts } from "@/lib/public-products";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date("2026-12-22");
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const lastModified = new Date("2026-12-23");
+  const products = await getPublicProducts().catch(() => []);
 
   const staticRoutes: Array<{
     path: string;
@@ -15,6 +17,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }> = [
     { path: "", changeFrequency: "weekly", priority: 1.0 },
     { path: "/services", changeFrequency: "monthly", priority: 0.9 },
+    { path: "/products", changeFrequency: "weekly", priority: 0.9 },
     { path: "/solutions", changeFrequency: "monthly", priority: 0.85 },
     { path: "/work", changeFrequency: "monthly", priority: 0.8 },
     { path: "/blog", changeFrequency: "weekly", priority: 0.85 },
@@ -31,6 +34,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified,
       changeFrequency: route.changeFrequency,
       priority: route.priority,
+    })),
+    ...products.map((p) => ({
+      url: `${siteConfig.siteUrl}/products/${p.slug}`,
+      lastModified: new Date(p.updatedAt),
+      changeFrequency: "weekly" as const,
+      priority: 0.85,
     })),
     ...servicesData.map((s) => ({
       url: `${siteConfig.siteUrl}/services/${s.slug}`,

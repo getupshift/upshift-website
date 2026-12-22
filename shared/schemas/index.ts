@@ -2,15 +2,22 @@ import { z } from "zod";
 import {
   CMS_SECTION_KEYS,
   DELIVERABLE_STATUSES,
+  DEMO_REQUEST_STATUSES,
   LEAD_SOURCES,
   LEAD_STATUSES,
   MEDIA_ASSET_TYPES,
+  PREFERRED_CONTACT_METHODS,
+  PRODUCT_CTA_MODES,
+  PRODUCT_MOCKUP_VARIANTS,
+  PRODUCT_PRICING_MODES,
+  PRODUCT_STATUSES,
   PROJECT_PRIORITIES,
   PROJECT_STATUSES,
   PUBLISH_STATUSES,
   ROLE_SLUGS,
   VIDEO_ASPECT_RATIOS,
   VIDEO_STYLES,
+  WAITLIST_STATUSES,
 } from "../constants.js";
 
 const safeUrlSchema = z
@@ -320,4 +327,127 @@ export const exportVideoRequestSchema = z.object({
   logoPosition: z
     .enum(["top-left", "top-right", "bottom-left", "bottom-right"])
     .default("top-right"),
+});
+
+// ─── Products Showcase ───
+export const productScreenshotSchema = z.object({
+  id: z.string().trim().min(1).max(80),
+  mediaAssetId: z.string().uuid().nullable().optional(),
+  url: safeUrlSchema.refine((v) => v.length > 0, "Screenshot URL is required."),
+  title: z.string().trim().min(1).max(140),
+  caption: z.string().trim().max(320).optional().or(z.literal("")),
+  alt: z.string().trim().min(1).max(200),
+});
+
+export const productFeatureSchema = z.object({
+  title: z.string().trim().min(1).max(120),
+  description: z.string().trim().min(1).max(400),
+  icon: z.string().trim().max(60).optional(),
+});
+
+export const productStepSchema = z.object({
+  step: z.string().trim().min(1).max(12),
+  title: z.string().trim().min(1).max(120),
+  description: z.string().trim().min(1).max(400),
+});
+
+export const productFaqSchema = z.object({
+  question: z.string().trim().min(3).max(260),
+  answer: z.string().trim().min(3).max(1200),
+});
+
+export const productPricingTierSchema = z.object({
+  name: z.string().trim().min(1).max(80),
+  price: z.string().trim().min(1).max(60),
+  period: z.string().trim().max(40).optional().or(z.literal("")),
+  description: z.string().trim().max(320).default(""),
+  features: z.array(z.string().trim().min(1).max(180)).max(20).default([]),
+  highlighted: z.boolean().optional(),
+  ctaLabel: z.string().trim().max(60).optional().or(z.literal("")),
+});
+
+export const productSchema = z.object({
+  name: z.string().trim().min(2, "Product name is required.").max(120),
+  slug: slugSchema,
+  tagline: z.string().trim().max(240).default(""),
+  shortDescription: z.string().trim().min(10, "Short description must be at least 10 characters.").max(500),
+  overview: z.string().trim().max(5000).default(""),
+  category: z.string().trim().min(2).max(80).default("AI Assistants"),
+  productStatus: z.enum(PRODUCT_STATUSES).default("coming_soon"),
+  isPublished: z.boolean().default(false),
+  isArchived: z.boolean().default(false),
+  isFeatured: z.boolean().default(false),
+  sortOrder: z.number().int().min(0).max(999).default(0),
+  coverImageId: z.string().uuid().nullable().optional(),
+  mockupVariant: z.enum(PRODUCT_MOCKUP_VARIANTS).default("generic"),
+  screenshots: z.array(productScreenshotSchema).max(16).default([]),
+  demoVideoUrl: safeUrlSchema.nullable().optional(),
+  demoUrl: safeUrlSchema.nullable().optional(),
+  problemStatement: z.string().trim().max(2000).default(""),
+  solutionStatement: z.string().trim().max(2000).default(""),
+  features: z.array(productFeatureSchema).max(24).default([]),
+  howItWorks: z.array(productStepSchema).max(10).default([]),
+  faqs: z.array(productFaqSchema).max(20).default([]),
+  pricingMode: z.enum(PRODUCT_PRICING_MODES).default("custom_quote"),
+  pricingLabel: z.string().trim().max(120).nullable().optional(),
+  pricingNote: z.string().trim().max(500).nullable().optional(),
+  pricingTiers: z.array(productPricingTierSchema).max(6).default([]),
+  primaryCtaLabel: z.string().trim().min(1).max(60).default("Request a Demo"),
+  primaryCtaHref: safeUrlSchema.nullable().optional(),
+  secondaryCtaLabel: z.string().trim().max(60).default("Customize for yourself"),
+  secondaryCtaHref: safeUrlSchema.nullable().optional(),
+  ctaMode: z.enum(PRODUCT_CTA_MODES).default("demo_and_waitlist"),
+  seoTitle: z.string().trim().max(140).nullable().optional(),
+  seoDescription: z.string().trim().max(280).nullable().optional(),
+});
+
+export const updateProductSchema = productSchema.partial();
+
+// ─── Demo Requests ───
+export const publicDemoRequestSchema = z.object({
+  name: z.string().trim().min(2, "Enter your full name.").max(140),
+  businessEmail: z.string().trim().email("Enter a valid business email address.").max(180),
+  company: z.string().trim().min(1, "Enter your company name.").max(160),
+  productSlug: z.string().trim().max(120).optional().or(z.literal("")),
+  productName: z.string().trim().min(2, "Select a product of interest.").max(140),
+  requirements: z
+    .string()
+    .trim()
+    .min(10, "Share a brief note on your requirements (at least 10 characters).")
+    .max(4000),
+  preferredContactMethod: z.enum(PREFERRED_CONTACT_METHODS).default("email"),
+  contactDetail: z.string().trim().max(80).optional().or(z.literal("")),
+  consentAccepted: z
+    .boolean()
+    .refine((val) => val === true, "Please accept the privacy consent to continue."),
+  sourcePage: z.string().trim().max(200).optional(),
+  website: z.string().max(200).optional(), // honeypot
+  formStartedAt: z.number().optional(), // anti-bot dwell timestamp (ms)
+});
+
+export const updateDemoRequestSchema = z.object({
+  status: z.enum(DEMO_REQUEST_STATUSES).optional(),
+  internalNotes: z.string().trim().max(4000).nullable().optional(),
+  assignedTo: z.string().uuid().nullable().optional(),
+});
+
+// ─── Early-Access Waitlist ───
+export const publicWaitlistSchema = z.object({
+  email: z.string().trim().email("Enter a valid email address.").max(180),
+  name: z.string().trim().max(140).optional().or(z.literal("")),
+  company: z.string().trim().max(160).optional().or(z.literal("")),
+  productSlug: z.string().trim().min(2, "Select a product.").max(120),
+  productName: z.string().trim().min(2).max(140).optional(),
+  notes: z.string().trim().max(1000).optional().or(z.literal("")),
+  consentAccepted: z
+    .boolean()
+    .refine((val) => val === true, "Please accept the privacy consent to join early access."),
+  sourcePage: z.string().trim().max(200).optional(),
+  website: z.string().max(200).optional(), // honeypot
+  formStartedAt: z.number().optional(),
+});
+
+export const updateWaitlistSchema = z.object({
+  status: z.enum(WAITLIST_STATUSES).optional(),
+  notes: z.string().trim().max(2000).nullable().optional(),
 });

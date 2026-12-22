@@ -40,6 +40,7 @@ export async function POST(request: Request) {
     "public-work",
     "public-testimonials",
     "public-services",
+    "public-products",
     "public-cms",
   ]);
   const tags = Array.isArray(body.tags)
@@ -50,10 +51,19 @@ export async function POST(request: Request) {
     : [];
 
   for (const tag of tags) {
-    revalidateTag(tag, "max");
+    if (tag === "public-products") {
+      // Immediate expiry so admin add/edit/delete/status changes show right away
+      revalidateTag(tag, { expire: 0 });
+    } else {
+      revalidateTag(tag, "max");
+    }
   }
   for (const p of paths) {
-    revalidatePath(p, "page");
+    if (p === "/sitemap.xml") {
+      revalidatePath(p);
+    } else {
+      revalidatePath(p, "page");
+    }
   }
 
   return NextResponse.json({ ok: true, revalidatedTags: tags, revalidatedPaths: paths });

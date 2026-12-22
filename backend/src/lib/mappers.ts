@@ -1,10 +1,17 @@
 import type {
   ActivityLog,
+  DemoRequest,
   Lead,
   LeadActivity,
   MediaAsset,
   NotificationItem,
   PortfolioItem,
+  ProductFaq,
+  ProductFeature,
+  ProductPricingTier,
+  ProductRecord,
+  ProductScreenshot,
+  ProductStep,
   ProfileSummary,
   Project,
   ProjectDeliverable,
@@ -14,14 +21,21 @@ import type {
   VideoProject,
   VideoScene,
   VideoScriptData,
+  WaitlistEntry,
   WebsiteContentRecord,
 } from "../../../shared/types/index.js";
 import type {
   CmsSectionKey,
   DeliverableStatus,
+  DemoRequestStatus,
   LeadSource,
   LeadStatus,
   MediaAssetType,
+  PreferredContactMethod,
+  ProductCtaMode,
+  ProductMockupVariant,
+  ProductPricingMode,
+  ProductStatus,
   ProjectPriority,
   ProjectStatus,
   PublishStatus,
@@ -31,6 +45,7 @@ import type {
   VideoGenerationStatus,
   VideoSceneStatus,
   VideoStyle,
+  WaitlistStatus,
 } from "../../../shared/constants.js";
 
 type Row = Record<string, unknown>;
@@ -357,5 +372,153 @@ export function mapNotification(row: Row): NotificationItem {
     link: str(row.link),
     isRead: Boolean(row.is_read),
     createdAt: String(row.created_at),
+  };
+}
+
+export function mapProduct(row: Row): ProductRecord {
+  const cover = (row.cover_image as Row | null) ?? null;
+  const rawScreenshots = Array.isArray(row.screenshots) ? (row.screenshots as Row[]) : [];
+  const screenshots: ProductScreenshot[] = rawScreenshots
+    .filter((s) => s && typeof s === "object" && typeof s.url === "string")
+    .map((s, idx) => ({
+      id: String(s.id ?? `shot-${idx + 1}`),
+      mediaAssetId: str(s.mediaAssetId ?? s.media_asset_id),
+      url: String(s.url),
+      title: String(s.title ?? `Screenshot ${idx + 1}`),
+      caption: typeof s.caption === "string" ? s.caption : undefined,
+      alt: String(s.alt ?? s.title ?? `${row.name} interface preview`),
+    }));
+
+  const rawFeatures = Array.isArray(row.features) ? (row.features as Row[]) : [];
+  const features: ProductFeature[] = rawFeatures
+    .filter((f) => f && typeof f === "object" && typeof f.title === "string")
+    .map((f) => ({
+      title: String(f.title),
+      description: String(f.description ?? ""),
+      icon: typeof f.icon === "string" ? f.icon : undefined,
+    }));
+
+  const rawSteps = Array.isArray(row.how_it_works) ? (row.how_it_works as Row[]) : [];
+  const howItWorks: ProductStep[] = rawSteps
+    .filter((st) => st && typeof st === "object" && typeof st.title === "string")
+    .map((st, idx) => ({
+      step: String(st.step ?? String(idx + 1).padStart(2, "0")),
+      title: String(st.title),
+      description: String(st.description ?? ""),
+    }));
+
+  const rawFaqs = Array.isArray(row.faqs) ? (row.faqs as Row[]) : [];
+  const faqs: ProductFaq[] = rawFaqs
+    .filter((fq) => fq && typeof fq === "object" && typeof fq.question === "string")
+    .map((fq) => ({
+      question: String(fq.question),
+      answer: String(fq.answer ?? ""),
+    }));
+
+  const rawTiers = Array.isArray(row.pricing_tiers) ? (row.pricing_tiers as Row[]) : [];
+  const pricingTiers: ProductPricingTier[] = rawTiers
+    .filter((t) => t && typeof t === "object" && typeof t.name === "string")
+    .map((t) => ({
+      name: String(t.name),
+      price: String(t.price ?? "Custom"),
+      period: typeof t.period === "string" ? t.period : undefined,
+      description: String(t.description ?? ""),
+      features: Array.isArray(t.features) ? t.features.map(String) : [],
+      highlighted: Boolean(t.highlighted),
+      ctaLabel: typeof t.ctaLabel === "string" ? t.ctaLabel : undefined,
+    }));
+
+  return {
+    id: String(row.id),
+    name: String(row.name),
+    slug: String(row.slug),
+    tagline: String(row.tagline ?? ""),
+    shortDescription: String(row.short_description ?? ""),
+    overview: String(row.overview ?? ""),
+    category: String(row.category ?? "AI Assistants"),
+    productStatus: String(row.product_status ?? "coming_soon") as ProductStatus,
+    isPublished: Boolean(row.is_published),
+    isArchived: Boolean(row.is_archived),
+    isFeatured: Boolean(row.is_featured),
+    sortOrder: Number(row.sort_order ?? 0),
+    coverImageId: str(row.cover_image_id),
+    coverImageUrl: cover ? str(cover.public_url) : str(row.cover_image_url),
+    mockupVariant: String(row.mockup_variant ?? "generic") as ProductMockupVariant,
+    screenshots,
+    demoVideoUrl: str(row.demo_video_url),
+    demoUrl: str(row.demo_url),
+    problemStatement: String(row.problem_statement ?? ""),
+    solutionStatement: String(row.solution_statement ?? ""),
+    features,
+    howItWorks,
+    faqs,
+    pricingMode: String(row.pricing_mode ?? "custom_quote") as ProductPricingMode,
+    pricingLabel: str(row.pricing_label),
+    pricingNote: str(row.pricing_note),
+    pricingTiers,
+    primaryCtaLabel: String(row.primary_cta_label ?? "Request a Demo"),
+    primaryCtaHref: str(row.primary_cta_href),
+    secondaryCtaLabel: String(row.secondary_cta_label ?? "Customize for yourself"),
+    secondaryCtaHref: str(row.secondary_cta_href),
+    ctaMode: String(row.cta_mode ?? "demo_and_waitlist") as ProductCtaMode,
+    seoTitle: str(row.seo_title),
+    seoDescription: str(row.seo_description),
+    createdBy: str(row.created_by),
+    updatedBy: str(row.updated_by),
+    publishedAt: str(row.published_at),
+    archivedAt: str(row.archived_at),
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at),
+  };
+}
+
+export function mapDemoRequest(row: Row): DemoRequest {
+  const assignee = (row.assignee as Row | null) ?? null;
+  return {
+    id: String(row.id),
+    referenceId: str(row.reference_id),
+    name: String(row.name),
+    businessEmail: String(row.business_email),
+    company: String(row.company),
+    productId: str(row.product_id),
+    productName: String(row.product_name),
+    productSlug: str(row.product_slug),
+    requirements: String(row.requirements),
+    preferredContactMethod: String(row.preferred_contact_method ?? "email") as PreferredContactMethod,
+    contactDetail: str(row.contact_detail),
+    status: String(row.status ?? "new") as DemoRequestStatus,
+    internalNotes: str(row.internal_notes),
+    assignedTo: str(row.assigned_to),
+    assignedMember: assignee
+      ? {
+          id: String(assignee.id),
+          fullName: String(assignee.full_name),
+          email: String(assignee.email),
+        }
+      : null,
+    consentAccepted: Boolean(row.consent_accepted),
+    consentTimestamp: str(row.consent_timestamp),
+    sourcePage: str(row.source_page),
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at),
+  };
+}
+
+export function mapWaitlistEntry(row: Row): WaitlistEntry {
+  return {
+    id: String(row.id),
+    email: String(row.email),
+    name: str(row.name),
+    company: str(row.company),
+    productId: str(row.product_id),
+    productSlug: String(row.product_slug),
+    productName: String(row.product_name),
+    notes: str(row.notes),
+    status: String(row.status ?? "waiting") as WaitlistStatus,
+    consentAccepted: Boolean(row.consent_accepted),
+    consentTimestamp: str(row.consent_timestamp),
+    sourcePage: str(row.source_page),
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at),
   };
 }

@@ -26,6 +26,7 @@ export function Navbar() {
   const closeTimerRef = useRef<number | null>(null);
 
   const mobileOpen = openForPath === pathname;
+  const isLightPage = pathname.startsWith("/products");
   const aiServices = getServicesByCategory("AI & Automation");
   const engineeringServices = getServicesByCategory("Engineering");
   const growthServices = getServicesByCategory("Growth & Brand");
@@ -103,21 +104,42 @@ export function Navbar() {
           className={cn(
             "relative mx-auto flex items-center justify-between transition-all duration-300",
             scrolled
-              ? "w-full rounded-full border border-white/[0.11] bg-[#080908]/92 px-4 py-2 shadow-[0_12px_36px_-18px_rgba(0,0,0,0.85)] backdrop-blur-md sm:px-6 sm:py-2.5"
-              : "w-full border-b border-transparent bg-gradient-to-b from-[#050505]/85 to-transparent px-4 py-3.5 sm:px-8 sm:py-5 lg:px-12"
+              ? isLightPage
+                ? "w-full rounded-full border border-slate-200/90 bg-white/92 px-4 py-2 shadow-[0_12px_36px_-18px_rgba(15,23,42,0.18)] backdrop-blur-md sm:px-6 sm:py-2.5"
+                : "w-full rounded-full border border-white/[0.11] bg-[#080908]/92 px-4 py-2 shadow-[0_12px_36px_-18px_rgba(0,0,0,0.85)] backdrop-blur-md sm:px-6 sm:py-2.5"
+              : isLightPage
+                ? "w-full border-b border-slate-200/70 bg-white/85 px-4 py-3.5 backdrop-blur-md sm:px-8 sm:py-5 lg:px-12"
+                : "w-full border-b border-transparent bg-gradient-to-b from-[#050505]/85 to-transparent px-4 py-3.5 sm:px-8 sm:py-5 lg:px-12"
           )}
         >
           {/* Left: Official UPSHIFT Logo Mark + Italic Wordmark */}
           <Link
             href="/"
-            className="group flex items-center gap-2.5 text-ink focus-visible:outline-lime"
+            className={cn(
+              "group flex items-center gap-2.5 focus-visible:outline-lime",
+              isLightPage ? "text-slate-950" : "text-ink"
+            )}
             aria-label={`${siteConfig.name} home`}
           >
-            <BrandMark
-              height={18}
-              className="transition-transform duration-200 group-hover:translate-x-0.5"
-            />
-            <span className="font-display text-[18px] font-bold italic tracking-[0.04em] text-ink">
+            {isLightPage ? (
+              <span className="inline-flex h-8 items-center justify-center rounded-lg bg-[#0D0F12] px-2">
+                <BrandMark
+                  height={14}
+                  className="transition-transform duration-200 group-hover:translate-x-0.5"
+                />
+              </span>
+            ) : (
+              <BrandMark
+                height={18}
+                className="transition-transform duration-200 group-hover:translate-x-0.5"
+              />
+            )}
+            <span
+              className={cn(
+                "font-display text-[18px] font-bold italic tracking-[0.04em]",
+                isLightPage ? "text-slate-950" : "text-ink"
+              )}
+            >
               {siteConfig.name}
             </span>
           </Link>
@@ -147,8 +169,14 @@ export function Navbar() {
                       aria-expanded={servicesOpen}
                       aria-haspopup="menu"
                       className={cn(
-                        "relative inline-flex items-center gap-1 rounded-full px-4 py-2 text-[13.5px] font-medium transition-colors duration-200",
-                        active || servicesOpen ? "text-ink" : "text-ink-muted hover:text-ink"
+                        "relative inline-flex items-center gap-1 rounded-full px-3 py-2 text-[13.5px] font-medium transition-colors duration-200",
+                        isLightPage
+                          ? active || servicesOpen
+                            ? "text-slate-950"
+                            : "text-slate-600 hover:text-slate-950"
+                          : active || servicesOpen
+                            ? "text-ink"
+                            : "text-ink-muted hover:text-ink"
                       )}
                     >
                       {active ? (
@@ -288,15 +316,26 @@ export function Navbar() {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "relative rounded-full px-3.5 py-2 text-[13.5px] font-medium transition-colors duration-200",
-                    active ? "text-ink" : "text-ink-muted hover:text-ink"
+                    "relative rounded-full px-3 py-2 text-[13.5px] font-medium transition-colors duration-200",
+                    isLightPage
+                      ? active
+                        ? "text-slate-950"
+                        : "text-slate-600 hover:text-slate-950"
+                      : active
+                        ? "text-ink"
+                        : "text-ink-muted hover:text-ink"
                   )}
                 >
                   {active ? (
                     <motion.span
                       layoutId="nav-active-pill"
                       transition={{ type: "spring", stiffness: 360, damping: 32 }}
-                      className="absolute inset-0 rounded-full border border-white/[0.1] bg-white/[0.06]"
+                      className={cn(
+                        "absolute inset-0 rounded-full border",
+                        isLightPage
+                          ? "border-slate-200 bg-slate-100"
+                          : "border-white/[0.1] bg-white/[0.06]"
+                      )}
                     />
                   ) : null}
                   <span className="relative z-10">{item.label}</span>
@@ -306,16 +345,21 @@ export function Navbar() {
           </div>
 
           {/* Right: Actions */}
-          <div className="hidden items-center gap-4 lg:flex">
+          <div className="hidden items-center gap-3.5 lg:flex">
             <Link
               href="/contact"
-              className="text-[13.5px] font-medium text-ink-muted transition-colors duration-200 hover:text-ink"
+              className={cn(
+                "text-[13.5px] font-medium whitespace-nowrap transition-colors duration-200",
+                isLightPage
+                  ? "text-slate-600 hover:text-slate-950"
+                  : "text-ink-muted hover:text-ink"
+              )}
             >
               Let&apos;s Talk
             </Link>
             <Link
               href="/contact?intent=start-project"
-              className="btn-lime inline-flex items-center gap-1.5 rounded-full bg-lime px-5 py-2.5 text-[13.5px] font-semibold text-[#050505]"
+              className="btn-lime inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-lime px-4 py-2.5 text-[13px] font-semibold text-[#050505] xl:px-5 xl:text-[13.5px]"
             >
               <span>Start a Project</span>
               <ArrowUpRight size={15} />
@@ -331,7 +375,12 @@ export function Navbar() {
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav-drawer"
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-white/[0.12] bg-white/[0.04] text-ink transition-colors active:bg-white/[0.08] lg:hidden"
+            className={cn(
+              "flex h-11 w-11 items-center justify-center rounded-full border transition-colors lg:hidden",
+              isLightPage
+                ? "border-slate-200 bg-slate-50 text-slate-950 active:bg-slate-100"
+                : "border-white/[0.12] bg-white/[0.04] text-ink active:bg-white/[0.08]"
+            )}
           >
             {mobileOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
