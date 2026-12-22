@@ -153,7 +153,7 @@ export function PortfolioPage() {
                       )}
                       {item.status === "published" && (
                         <a
-                          href={`http://localhost:3000/work/${item.slug}`}
+                          href={`/work/${item.slug}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="btn btn-ghost btn-sm"
