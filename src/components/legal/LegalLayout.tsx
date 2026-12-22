@@ -89,9 +89,9 @@ export function LegalLayout({
         }
       />
 
-      <div className="mx-auto w-full px-5 py-16 sm:px-8 sm:py-24 lg:px-12">
+      <div className="mx-auto w-full px-5 py-12 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
         {/* Draft / Legal Review Banner */}
-        <div className="mb-14 flex items-start gap-3.5 rounded-2xl border border-amber-400/25 bg-amber-400/[0.05] p-5 text-sm leading-relaxed text-amber-100/90">
+        <div className="mb-8 flex items-start gap-3 rounded-2xl border border-amber-400/25 bg-amber-400/[0.05] p-4 text-sm leading-relaxed text-amber-100/90 sm:mb-14 sm:gap-3.5 sm:p-5">
           <ShieldAlert size={18} className="mt-0.5 shrink-0 text-amber-300" />
           <p>
             <strong className="font-semibold text-amber-100">
@@ -134,14 +134,14 @@ export function LegalLayout({
               aria-label="Legal table of contents"
               className="border-t border-white/[0.08] px-5 py-4"
             >
-              <ul className="space-y-2">
+              <ul className="space-y-1">
                 {sections.map((s) => (
                   <li key={s.id}>
                     <button
                       type="button"
                       onClick={() => scrollToSection(s.id)}
                       className={cn(
-                        "flex w-full items-center gap-3 py-1 text-left text-sm transition-colors",
+                        "flex min-h-[42px] w-full items-center gap-3 py-1.5 text-left text-sm transition-colors",
                         activeId === s.id
                           ? "text-lime"
                           : "text-ink-muted hover:text-ink"

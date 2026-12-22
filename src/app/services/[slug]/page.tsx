@@ -84,9 +84,9 @@ export default async function ServiceDetailPage({
         }
       />
 
-      <section className="border-b border-white/[0.08] bg-[#050505] py-20 sm:py-24">
+      <section className="border-b border-white/[0.08] bg-[#050505] py-14 sm:py-20 lg:py-24">
         <div className="mx-auto w-full px-5 sm:px-8 lg:px-12">
-          <div className="grid gap-12 lg:grid-cols-12">
+          <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
             <Reveal className="space-y-8 lg:col-span-7">
               <div>
                 <h2 className="font-display text-2xl font-semibold text-ink sm:text-3xl">
@@ -137,8 +137,8 @@ export default async function ServiceDetailPage({
               </div>
             </Reveal>
 
-            <Reveal delay={0.1} className="space-y-6 lg:col-span-5">
-              <div className="rounded-[24px] border border-white/[0.09] bg-[#0b0d0c] p-7 sm:p-8">
+            <Reveal delay={0.1} className="space-y-5 lg:col-span-5 lg:space-y-6">
+              <div className="rounded-[20px] border border-white/[0.09] bg-[#0b0d0c] p-5 sm:rounded-[24px] sm:p-8">
                 <h3 className="font-mono text-xs uppercase tracking-[0.18em] text-lime">
                   Deliverables
                 </h3>
@@ -155,7 +155,7 @@ export default async function ServiceDetailPage({
                 </ul>
               </div>
 
-              <div className="rounded-[24px] border border-white/[0.09] bg-[#0b0d0c] p-7 sm:p-8">
+              <div className="rounded-[20px] border border-white/[0.09] bg-[#0b0d0c] p-5 sm:rounded-[24px] sm:p-8">
                 <h3 className="font-mono text-xs uppercase tracking-[0.18em] text-ink-subtle">
                   Ideal for
                 </h3>

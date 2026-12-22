@@ -69,6 +69,95 @@ const FILTER_TABS: Array<"All" | ServiceCategory> = [
   ...SERVICE_CATEGORIES,
 ];
 
+function ServiceDetailPanel({ service }: { service: ServiceItem }) {
+  return (
+    <div className="flex h-full flex-col justify-between">
+      <div>
+        <div className="flex items-center justify-between gap-3 sm:gap-4">
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl border border-lime/25 bg-lime/[0.08] sm:h-11 sm:w-11">
+              <ServiceIcon style={service.accentStyle} />
+            </span>
+            <span className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-lime sm:text-xs sm:tracking-[0.18em]">
+              {service.index} · {service.category}
+            </span>
+          </div>
+          <Link
+            href={`/services/${service.slug}`}
+            className="inline-flex shrink-0 items-center gap-1 font-mono text-[10.5px] uppercase tracking-[0.14em] text-ink-muted transition-colors hover:text-lime sm:text-[11px]"
+          >
+            Full page
+            <ArrowUpRight size={13} />
+          </Link>
+        </div>
+
+        <h3 className="mt-5 font-display text-2xl font-semibold tracking-[-0.028em] text-ink sm:mt-7 sm:text-[2.1rem]">
+          {service.title}
+        </h3>
+
+        <p className="mt-2.5 text-[15px] leading-relaxed text-ink/90 sm:mt-3 sm:text-base">
+          {service.description}
+        </p>
+
+        <p className="mt-2.5 text-sm leading-relaxed text-ink-muted sm:mt-3">
+          {service.expandedIntro}
+        </p>
+
+        {service.plainEnglishNote ? (
+          <div className="mt-5 rounded-2xl border border-lime/20 bg-lime/[0.04] p-4 sm:mt-6 sm:p-5">
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-lime sm:text-[10.5px] sm:tracking-[0.18em]">
+              {service.plainEnglishNote.heading}
+            </p>
+            <dl className="mt-3 space-y-2.5 text-sm">
+              {service.plainEnglishNote.items.map((item) => (
+                <div key={item.term}>
+                  <dt className="font-medium text-ink">{item.term}</dt>
+                  <dd className="mt-0.5 text-xs leading-relaxed text-ink-muted">
+                    {item.explanation}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        ) : null}
+
+        <div className="mt-6 sm:mt-7">
+          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-subtle sm:text-[10.5px] sm:tracking-[0.18em]">
+            Included capabilities
+          </p>
+          <ul className="mt-3 grid gap-2 sm:mt-3.5 sm:grid-cols-2">
+            {service.deliverables.map((item) => (
+              <li
+                key={item}
+                className="flex items-center gap-2.5 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3.5 py-2.5 text-[13.5px] text-ink-muted sm:text-sm"
+              >
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-lime/80" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div className="mt-7 flex flex-col gap-3 border-t border-white/[0.08] pt-5 sm:mt-9 sm:flex-row sm:items-center sm:justify-between sm:pt-6">
+        <Link
+          href={`/contact?service=${encodeURIComponent(service.title)}`}
+          className="btn-lime inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-lime px-6 py-3 text-sm font-semibold text-[#050505]"
+        >
+          <span>{service.ctaLabel}</span>
+          <ArrowUpRight size={15} />
+        </Link>
+        <Link
+          href={`/services/${service.slug}`}
+          className="py-1.5 text-center text-sm font-medium text-ink-muted transition-colors hover:text-ink"
+        >
+          Explore {service.shortTitle} →
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 export function ServicesSection({
   services,
 }: {
@@ -104,35 +193,35 @@ export function ServicesSection({
   return (
     <section
       id="services"
-      className="relative overflow-hidden border-b border-white/[0.07] bg-[#050505] py-24 sm:py-32"
+      className="relative overflow-hidden border-b border-white/[0.07] bg-[#050505] py-16 sm:py-24 lg:py-32"
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute right-[-10%] top-[10%] h-[620px] w-[620px] rounded-full bg-[radial-gradient(circle,rgba(209,240,51,0.07)_0%,transparent_68%)]"
+        className="pointer-events-none absolute right-[-10%] top-[10%] h-[420px] w-[420px] rounded-full bg-[radial-gradient(circle,rgba(209,240,51,0.07)_0%,transparent_68%)] sm:h-[620px] sm:w-[620px]"
       />
 
       <div className="relative z-10 mx-auto w-full px-5 sm:px-8 lg:px-12">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex flex-col gap-5 sm:gap-6 lg:flex-row lg:items-end lg:justify-between">
           <Reveal>
             <SectionEyebrow index="02" label="Services" />
-            <h2 className="mt-6 max-w-2xl font-display text-[clamp(2.15rem,4.7vw,4rem)] font-semibold leading-[1.03] tracking-[-0.032em] text-ink">
+            <h2 className="mt-5 max-w-2xl font-display text-[clamp(1.9rem,6vw,4rem)] font-semibold leading-[1.05] tracking-[-0.032em] text-ink sm:mt-6 sm:leading-[1.03]">
               Everything You Need to{" "}
               <span className="lime-glow-text">Move Forward.</span>
             </h2>
           </Reveal>
           <Reveal delay={0.1}>
-            <p className="max-w-md text-[15px] leading-relaxed text-ink-muted">
+            <p className="max-w-md text-[14.5px] leading-relaxed text-ink-muted sm:text-[15px]">
               13 connected capabilities across AI &amp; Automation, Engineering,
               and Growth &amp; Brand—explained in plain language.
             </p>
           </Reveal>
         </div>
 
-        {/* Category Filter Tabs */}
+        {/* Category Filter Tabs — horizontally scrollable on mobile */}
         <div
           role="tablist"
           aria-label="Filter services by pillar"
-          className="mt-10 flex flex-wrap items-center gap-2"
+          className="no-scrollbar -mx-5 mt-8 flex flex-nowrap items-center gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:mt-10 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
         >
           {FILTER_TABS.map((cat) => {
             const active = categoryFilter === cat;
@@ -144,7 +233,7 @@ export function ServicesSection({
                 aria-selected={active}
                 onClick={() => handleCategoryChange(cat)}
                 className={cn(
-                  "relative rounded-full px-4 py-2 text-xs font-medium tracking-wide transition-colors sm:text-[13px]",
+                  "relative min-h-[40px] shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-xs font-medium tracking-wide transition-colors sm:text-[13px]",
                   active ? "text-[#050505]" : "text-ink-muted hover:text-ink"
                 )}
               >
@@ -170,8 +259,16 @@ export function ServicesSection({
           </Link>
         </div>
 
-        {/* Interactive Split Service Explorer */}
-        <div className="mt-8 grid gap-6 lg:grid-cols-12">
+        <Link
+          href="/services"
+          className="mt-4 inline-flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.16em] text-lime sm:hidden"
+        >
+          All Capabilities Overview
+          <ArrowUpRight size={13} />
+        </Link>
+
+        {/* Interactive Split Service Explorer (inline accordion on mobile, split view on desktop) */}
+        <div className="mt-6 grid gap-6 sm:mt-8 lg:grid-cols-12">
           <div
             role="tablist"
             aria-label="UPSHIFT services"
@@ -180,58 +277,77 @@ export function ServicesSection({
             {visibleServices.map((service) => {
               const isSelected = service.slug === activeService.slug;
               return (
-                <button
-                  key={service.slug}
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  onClick={() => setSelectedSlug(service.slug)}
-                  className={cn(
-                    "group flex w-full items-center justify-between rounded-2xl border px-5 py-4 text-left transition-all duration-300",
-                    isSelected
-                      ? "border-lime/45 bg-[#101410] shadow-[0_0_28px_rgba(209,240,51,0.08)]"
-                      : "border-white/[0.07] bg-[#0a0c0b] hover:border-white/[0.16] hover:bg-[#0e110f]"
-                  )}
-                >
-                  <div className="flex items-center gap-4">
-                    <span
-                      className={cn(
-                        "font-mono text-xs tabular-nums transition-colors",
-                        isSelected ? "text-lime" : "text-ink-subtle"
-                      )}
-                    >
-                      {service.index}
-                    </span>
-                    <div>
-                      <p
+                <div key={service.slug}>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() => setSelectedSlug(service.slug)}
+                    className={cn(
+                      "group flex w-full items-center justify-between rounded-2xl border px-4 py-3.5 text-left transition-all duration-300 sm:px-5 sm:py-4",
+                      isSelected
+                        ? "border-lime/45 bg-[#101410] shadow-[0_0_28px_rgba(209,240,51,0.08)]"
+                        : "border-white/[0.07] bg-[#0a0c0b] hover:border-white/[0.16] hover:bg-[#0e110f]"
+                    )}
+                  >
+                    <div className="flex min-w-0 items-center gap-3.5 sm:gap-4">
+                      <span
                         className={cn(
-                          "font-display text-lg font-medium tracking-[-0.015em] transition-colors",
-                          isSelected ? "text-ink" : "text-ink/80 group-hover:text-ink"
+                          "shrink-0 font-mono text-xs tabular-nums transition-colors",
+                          isSelected ? "text-lime" : "text-ink-subtle"
                         )}
                       >
-                        {service.title}
-                      </p>
-                      <p className="mt-0.5 text-xs text-ink-subtle">
-                        {service.category} · {service.shortTitle}
-                      </p>
+                        {service.index}
+                      </span>
+                      <div className="min-w-0">
+                        <p
+                          className={cn(
+                            "truncate font-display text-[17px] font-medium tracking-[-0.015em] transition-colors sm:text-lg",
+                            isSelected ? "text-ink" : "text-ink/80 group-hover:text-ink"
+                          )}
+                        >
+                          {service.title}
+                        </p>
+                        <p className="mt-0.5 truncate text-xs text-ink-subtle">
+                          {service.category} · {service.shortTitle}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                  <ChevronRight
-                    size={17}
-                    className={cn(
-                      "shrink-0 transition-all duration-300",
-                      isSelected
-                        ? "translate-x-0 text-lime"
-                        : "-translate-x-1 text-ink-subtle group-hover:translate-x-0 group-hover:text-ink"
-                    )}
-                  />
-                </button>
+                    <ChevronRight
+                      size={17}
+                      className={cn(
+                        "ml-2 shrink-0 transition-all duration-300",
+                        isSelected
+                          ? "rotate-90 text-lime lg:translate-x-0 lg:rotate-0"
+                          : "-translate-x-1 text-ink-subtle group-hover:translate-x-0 group-hover:text-ink"
+                      )}
+                    />
+                  </button>
+
+                  {/* Mobile inline expanded detail right under the selected service */}
+                  <AnimatePresence initial={false}>
+                    {isSelected ? (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: "auto" }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                        className="overflow-hidden lg:hidden"
+                      >
+                        <div className="mt-2 rounded-2xl border border-white/[0.08] bg-[#0b0d0c] p-5">
+                          <ServiceDetailPanel service={service} />
+                        </div>
+                      </motion.div>
+                    ) : null}
+                  </AnimatePresence>
+                </div>
               );
             })}
           </div>
 
-          <div className="lg:col-span-7">
-            <SpotlightCard className="h-full min-h-[460px] p-7 sm:p-10">
+          {/* Desktop split detail card */}
+          <div className="hidden lg:col-span-7 lg:block">
+            <SpotlightCard className="h-full min-h-[460px] p-10">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={activeService.slug}
@@ -240,90 +356,9 @@ export function ServicesSection({
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
                   transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                  className="flex h-full flex-col justify-between"
+                  className="h-full"
                 >
-                  <div>
-                    <div className="flex items-center justify-between gap-4">
-                      <div className="flex items-center gap-3">
-                        <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-lime/25 bg-lime/[0.08]">
-                          <ServiceIcon style={activeService.accentStyle} />
-                        </span>
-                        <span className="font-mono text-xs uppercase tracking-[0.18em] text-lime">
-                          {activeService.index} · {activeService.category}
-                        </span>
-                      </div>
-                      <Link
-                        href={`/services/${activeService.slug}`}
-                        className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted transition-colors hover:text-lime"
-                      >
-                        Full page
-                        <ArrowUpRight size={13} />
-                      </Link>
-                    </div>
-
-                    <h3 className="mt-7 font-display text-3xl font-semibold tracking-[-0.028em] text-ink sm:text-[2.1rem]">
-                      {activeService.title}
-                    </h3>
-
-                    <p className="mt-3 text-base leading-relaxed text-ink/90">
-                      {activeService.description}
-                    </p>
-
-                    <p className="mt-3 text-sm leading-relaxed text-ink-muted">
-                      {activeService.expandedIntro}
-                    </p>
-
-                    {activeService.plainEnglishNote ? (
-                      <div className="mt-6 rounded-2xl border border-lime/20 bg-lime/[0.04] p-5">
-                        <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-lime">
-                          {activeService.plainEnglishNote.heading}
-                        </p>
-                        <dl className="mt-3 space-y-2.5 text-sm">
-                          {activeService.plainEnglishNote.items.map((item) => (
-                            <div key={item.term}>
-                              <dt className="font-medium text-ink">{item.term}</dt>
-                              <dd className="mt-0.5 text-xs leading-relaxed text-ink-muted">
-                                {item.explanation}
-                              </dd>
-                            </div>
-                          ))}
-                        </dl>
-                      </div>
-                    ) : null}
-
-                    <div className="mt-7">
-                      <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-ink-subtle">
-                        Included capabilities
-                      </p>
-                      <ul className="mt-3.5 grid gap-2 sm:grid-cols-2">
-                        {activeService.deliverables.map((item) => (
-                          <li
-                            key={item}
-                            className="flex items-center gap-2.5 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3.5 py-2.5 text-sm text-ink-muted"
-                          >
-                            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-lime/80" />
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-
-                  <div className="mt-9 flex flex-col gap-3 border-t border-white/[0.08] pt-6 sm:flex-row sm:items-center sm:justify-between">
-                    <Link
-                      href={`/contact?service=${encodeURIComponent(activeService.title)}`}
-                      className="btn-lime inline-flex items-center justify-center gap-2 rounded-full bg-lime px-6 py-3 text-sm font-semibold text-[#050505]"
-                    >
-                      <span>{activeService.ctaLabel}</span>
-                      <ArrowUpRight size={15} />
-                    </Link>
-                    <Link
-                      href={`/services/${activeService.slug}`}
-                      className="text-center text-sm font-medium text-ink-muted transition-colors hover:text-ink"
-                    >
-                      Explore {activeService.shortTitle} →
-                    </Link>
-                  </div>
+                  <ServiceDetailPanel service={activeService} />
                 </motion.div>
               </AnimatePresence>
             </SpotlightCard>
@@ -331,14 +366,14 @@ export function ServicesSection({
         </div>
 
         <Reveal delay={0.12} className="mt-6">
-          <div className="relative overflow-hidden rounded-[22px] border border-dashed border-lime/35 bg-[linear-gradient(120deg,rgba(209,240,51,0.06)_0%,rgba(10,12,11,0.95)_52%,rgba(10,12,11,0.98)_100%)] p-8 sm:p-10">
-            <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-              <div className="flex items-start gap-4">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-lime/30 bg-lime/[0.1] text-lime">
+          <div className="relative overflow-hidden rounded-[22px] border border-dashed border-lime/35 bg-[linear-gradient(120deg,rgba(209,240,51,0.06)_0%,rgba(10,12,11,0.95)_52%,rgba(10,12,11,0.98)_100%)] p-6 sm:p-10">
+            <div className="flex flex-col gap-5 sm:gap-6 md:flex-row md:items-center md:justify-between">
+              <div className="flex items-start gap-3.5 sm:gap-4">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-lime/30 bg-lime/[0.1] text-lime sm:h-12 sm:w-12">
                   <Sparkles size={20} strokeWidth={1.6} />
                 </span>
                 <div>
-                  <h3 className="font-display text-2xl font-semibold tracking-[-0.02em] text-ink">
+                  <h3 className="font-display text-xl font-semibold tracking-[-0.02em] text-ink sm:text-2xl">
                     Have Something Different in Mind?
                   </h3>
                   <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-ink-muted sm:text-[15px]">
@@ -349,7 +384,7 @@ export function ServicesSection({
               </div>
               <Link
                 href="/contact?service=Something+Different+%2F+Not+Sure+Yet"
-                className="btn-lime inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-lime/50 bg-lime/[0.08] px-6 py-3.5 text-sm font-semibold text-lime hover:border-lime hover:bg-lime hover:text-[#050505]"
+                className="btn-lime inline-flex min-h-[48px] w-full shrink-0 items-center justify-center gap-2 rounded-full border border-lime/50 bg-lime/[0.08] px-6 py-3.5 text-sm font-semibold text-lime hover:border-lime hover:bg-lime hover:text-[#050505] md:w-auto"
               >
                 <span>Discuss Your Idea</span>
                 <ArrowUpRight size={16} />

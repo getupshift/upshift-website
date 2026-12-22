@@ -17,10 +17,10 @@ export function Footer() {
         className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-lime/35 to-transparent"
       />
 
-      <div className="mx-auto w-full px-5 pb-12 pt-20 sm:px-8 lg:px-12">
-        <div className="grid gap-14 lg:grid-cols-12">
+      <div className="mx-auto w-full px-5 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-14 sm:px-8 sm:pb-12 sm:pt-20 lg:px-12">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-12 lg:gap-14">
           {/* Brand Column */}
-          <div className="space-y-6 lg:col-span-4">
+          <div className="col-span-2 space-y-5 lg:col-span-4 lg:space-y-6">
             <Link
               href="/"
               className="inline-flex items-center gap-3 text-ink"
@@ -55,11 +55,11 @@ export function Footer() {
           </div>
 
           {/* Navigation Links */}
-          <div className="lg:col-span-2">
-            <h3 className="mb-5 font-mono text-[11px] uppercase tracking-[0.18em] text-ink-subtle">
+          <div className="col-span-1 lg:col-span-2">
+            <h3 className="mb-4 font-mono text-[11px] uppercase tracking-[0.18em] text-ink-subtle sm:mb-5">
               Navigation
             </h3>
-            <ul className="space-y-3">
+            <ul className="space-y-2.5 sm:space-y-3">
               {siteConfig.nav.map((item) => (
                 <li key={item.href}>
                   <Link
@@ -82,8 +82,8 @@ export function Footer() {
           </div>
 
           {/* Services Links */}
-          <div className="lg:col-span-3">
-            <h3 className="mb-5 font-mono text-[11px] uppercase tracking-[0.18em] text-ink-subtle">
+          <div className="col-span-1 lg:col-span-3">
+            <h3 className="mb-4 font-mono text-[11px] uppercase tracking-[0.18em] text-ink-subtle sm:mb-5">
               Key Services
             </h3>
             <ul className="space-y-2.5">
@@ -100,17 +100,18 @@ export function Footer() {
               <li>
                 <Link
                   href="/services"
-                  className="text-sm font-medium text-lime transition-colors hover:text-lime-bright"
+                  className="inline-flex items-center gap-1 text-sm font-medium text-lime transition-colors hover:text-lime-bright"
                 >
-                  View all {servicesData.length} capabilities →
+                  <span>All {servicesData.length} capabilities</span>
+                  <span aria-hidden="true">→</span>
                 </Link>
               </li>
             </ul>
           </div>
 
           {/* Contact & Social (Configurable) */}
-          <div className="lg:col-span-3">
-            <h3 className="mb-5 font-mono text-[11px] uppercase tracking-[0.18em] text-ink-subtle">
+          <div className="col-span-2 lg:col-span-3">
+            <h3 className="mb-4 font-mono text-[11px] uppercase tracking-[0.18em] text-ink-subtle sm:mb-5">
               Connect
             </h3>
             <div className="space-y-3 text-sm">
@@ -189,7 +190,7 @@ export function Footer() {
         </div>
 
         {/* Bottom Legal & Signature Band */}
-        <div className="mt-20 flex flex-col gap-6 border-t border-white/[0.08] pt-8 md:flex-row md:items-center md:justify-between">
+        <div className="mt-14 flex flex-col gap-5 border-t border-white/[0.08] pt-8 sm:mt-20 sm:gap-6 md:flex-row md:items-center md:justify-between">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-ink-subtle">
             <span>
               © {siteConfig.copyrightYear} {siteConfig.name} (working name). All
@@ -217,9 +218,9 @@ export function Footer() {
         {/* Subtle Oversized Footer Wordmark */}
         <div
           aria-hidden="true"
-          className="pointer-events-none mt-10 select-none overflow-hidden"
+          className="pointer-events-none mt-8 select-none overflow-hidden sm:mt-10"
         >
-          <p className="text-center font-display text-[clamp(4rem,16vw,14rem)] font-bold leading-[0.82] tracking-[-0.04em] text-white/[0.03]">
+          <p className="text-center font-display text-[clamp(3.2rem,18vw,14rem)] font-bold leading-[0.82] tracking-[-0.04em] text-white/[0.03]">
             {siteConfig.name}
           </p>
         </div>

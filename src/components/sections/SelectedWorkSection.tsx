@@ -34,14 +34,14 @@ export function SelectedWorkSection({
   return (
     <section
       id="work"
-      className="relative overflow-hidden border-b border-white/[0.07] bg-[#060706] py-24 sm:py-32"
+      className="relative overflow-hidden border-b border-white/[0.07] bg-[#060706] py-16 sm:py-24 lg:py-32"
     >
       <div className="mx-auto w-full px-5 sm:px-8 lg:px-12">
         {showHeader ? (
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="flex flex-col gap-5 sm:gap-6 lg:flex-row lg:items-end lg:justify-between">
             <Reveal>
               <SectionEyebrow index="05" label="Selected Work" />
-              <h2 className="mt-6 max-w-2xl font-display text-[clamp(2.15rem,4.7vw,4rem)] font-semibold leading-[1.03] tracking-[-0.032em] text-ink">
+              <h2 className="mt-5 max-w-2xl font-display text-[clamp(1.9rem,6vw,4rem)] font-semibold leading-[1.05] tracking-[-0.032em] text-ink sm:mt-6 sm:leading-[1.03]">
                 Built With Purpose.{" "}
                 <span className="text-ink-muted">Designed to Perform.</span>
               </h2>
@@ -69,13 +69,13 @@ export function SelectedWorkSection({
           </div>
         ) : null}
 
-        {/* Filter Pills */}
+        {/* Filter Pills — horizontally scrollable on mobile */}
         <div
           role="tablist"
           aria-label="Filter projects by category"
           className={cn(
-            "flex flex-wrap items-center gap-2",
-            showHeader ? "mt-12" : "mt-0"
+            "no-scrollbar -mx-5 flex flex-nowrap items-center gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0",
+            showHeader ? "mt-8 sm:mt-12" : "mt-0"
           )}
         >
           {WORK_CATEGORIES.map((cat) => {
@@ -88,7 +88,7 @@ export function SelectedWorkSection({
                 aria-selected={active}
                 onClick={() => setCategory(cat)}
                 className={cn(
-                  "relative rounded-full px-4 py-2 text-xs font-medium tracking-wide transition-colors sm:text-[13px]",
+                  "relative min-h-[40px] shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-xs font-medium tracking-wide transition-colors sm:text-[13px]",
                   active ? "text-[#050505]" : "text-ink-muted hover:text-ink"
                 )}
               >
@@ -124,7 +124,7 @@ export function SelectedWorkSection({
               >
                 <Link
                   href={`/work/${project.slug}`}
-                  className="group block h-full overflow-hidden rounded-[24px] border border-white/[0.08] bg-[#0a0c0b] transition-all duration-500 hover:border-lime/35"
+                  className="group block h-full overflow-hidden rounded-[20px] border border-white/[0.08] bg-[#0a0c0b] transition-all duration-500 hover:border-lime/35 sm:rounded-[24px]"
                 >
                   {/* Visual */}
                   <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#0e100f]">
@@ -153,7 +153,7 @@ export function SelectedWorkSection({
                   </div>
 
                   {/* Metadata & Summary */}
-                  <div className="p-6 sm:p-8">
+                  <div className="p-5 sm:p-8">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-lime">
                         {project.category}

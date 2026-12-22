@@ -4,7 +4,7 @@ import { BrandMark } from "@/components/brand/BrandMark";
 
 export default function NotFound() {
   return (
-    <section className="relative flex min-h-[90svh] items-center justify-center overflow-hidden bg-[#050505] px-5 pb-24 pt-36 sm:px-8">
+    <section className="relative flex min-h-[90svh] items-center justify-center overflow-hidden bg-[#050505] px-5 pb-20 pt-28 sm:px-8 sm:pb-24 sm:pt-36">
       {/* Subtle grid & radial ambient glow */}
       <div
         aria-hidden="true"

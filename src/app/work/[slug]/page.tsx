@@ -45,7 +45,7 @@ export default async function WorkDetailPage({
 
   return (
     <>
-      <article className="bg-[#050505] pb-20 pt-32 sm:pt-40">
+      <article className="bg-[#050505] pb-14 pt-28 sm:pb-20 sm:pt-40">
         <div className="mx-auto w-full px-5 sm:px-8 lg:px-12">
           <Link
             href="/work"
@@ -55,7 +55,7 @@ export default async function WorkDetailPage({
             Back to all concept studies
           </Link>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3">
+          <div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-8">
             <span className="inline-flex items-center gap-2 rounded-full border border-lime/35 bg-lime/[0.08] px-3.5 py-1 font-mono text-[10.5px] uppercase tracking-[0.18em] text-lime">
               <span className="h-1.5 w-1.5 rounded-full bg-lime" />
               {project.badge}
@@ -65,17 +65,17 @@ export default async function WorkDetailPage({
             </span>
           </div>
 
-          <h1 className="mt-6 max-w-4xl font-display text-[clamp(2.4rem,5.5vw,4.8rem)] font-semibold leading-[1.01] tracking-[-0.035em] text-ink">
+          <h1 className="mt-5 max-w-4xl font-display text-[clamp(2rem,7vw,4.8rem)] font-semibold leading-[1.03] tracking-[-0.035em] text-ink sm:mt-6 sm:leading-[1.01]">
             {project.title}
           </h1>
 
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-ink-muted sm:text-lg">
+          <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-ink-muted sm:mt-5 sm:text-lg">
             {project.summary}
           </p>
 
           {/* Hero Mockup Image */}
-          <Reveal className="mt-12">
-            <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[28px] border border-white/[0.1] bg-[#0c0e0d]">
+          <Reveal className="mt-8 sm:mt-12">
+            <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[20px] border border-white/[0.1] bg-[#0c0e0d] sm:rounded-[28px]">
               <Image
                 src={project.image}
                 alt={project.imageAlt}
@@ -131,7 +131,7 @@ export default async function WorkDetailPage({
             </div>
 
             <aside className="space-y-6 lg:col-span-5">
-              <div className="rounded-[24px] border border-white/[0.09] bg-[#0b0d0c] p-7">
+              <div className="rounded-[20px] border border-white/[0.09] bg-[#0b0d0c] p-5 sm:rounded-[24px] sm:p-7">
                 <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-subtle">
                   Services Demonstrated
                 </p>

@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { canUseWebGL } from "@/components/three/WebGLErrorBoundary";
 
-export type RenderTier = "fallback" | "tablet" | "desktop";
+export type RenderTier = "fallback" | "mobile" | "tablet" | "desktop";
 
 function subscribe(callback: () => void) {
   window.addEventListener("resize", callback, { passive: true });
@@ -29,8 +29,10 @@ function getSnapshot(): RenderTier {
   if (width !== cachedWidth || reduced !== cachedReduced) {
     cachedWidth = width;
     cachedReduced = reduced;
-    if (reduced || width < 768 || !cachedWebGL) {
+    if (reduced || !cachedWebGL) {
       cachedTier = "fallback";
+    } else if (width < 768) {
+      cachedTier = "mobile";
     } else if (width < 1100) {
       cachedTier = "tablet";
     } else {

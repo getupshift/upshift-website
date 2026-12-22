@@ -25,8 +25,8 @@ export default function ContactPage() {
         description="Share a quick summary of your business, goals, or the bottleneck you want to solve. Clear answers, zero pressure, and honest recommendations."
       />
 
-      <section className="border-b border-white/[0.08] bg-[#050505] py-20 sm:py-28">
-        <div className="mx-auto grid w-full gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:px-12">
+      <section className="border-b border-white/[0.08] bg-[#050505] py-14 sm:py-24 lg:py-28">
+        <div className="mx-auto grid w-full gap-8 px-5 sm:gap-12 sm:px-8 lg:grid-cols-12 lg:px-12">
           {/* Left Form Column */}
           <div className="lg:col-span-7">
             <Suspense fallback={<ContactForm />}>
@@ -35,8 +35,8 @@ export default function ContactPage() {
           </div>
 
           {/* Right Configurable Contact Info */}
-          <aside className="space-y-6 lg:col-span-5">
-            <div className="rounded-[24px] border border-white/[0.09] bg-[#0b0d0c] p-7 sm:p-8">
+          <aside className="space-y-5 lg:col-span-5 lg:space-y-6">
+            <div className="rounded-[20px] border border-white/[0.09] bg-[#0b0d0c] p-5 sm:rounded-[24px] sm:p-8">
               <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-lime">
                 Direct Details
               </p>
@@ -112,7 +112,7 @@ export default function ContactPage() {
               </div>
             </div>
 
-            <div className="rounded-[24px] border border-white/[0.09] bg-[#0b0d0c] p-7 sm:p-8">
+            <div className="rounded-[20px] border border-white/[0.09] bg-[#0b0d0c] p-5 sm:rounded-[24px] sm:p-8">
               <div className="flex items-center gap-3 text-lime">
                 <MessageSquare size={18} />
                 <p className="font-mono text-[11px] uppercase tracking-[0.18em]">

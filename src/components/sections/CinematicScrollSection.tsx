@@ -11,12 +11,15 @@ import { useRenderTier } from "@/lib/use-capabilities";
 import { cn } from "@/lib/cn";
 
 gsap.registerPlugin(ScrollTrigger);
+if (typeof window !== "undefined") {
+  ScrollTrigger.config({ ignoreMobileResize: true });
+}
 
 const TransformationCanvas = dynamic(
   () => import("@/components/three/TransformationCanvas"),
   {
     ssr: false,
-    loading: () => <TransformationFallback progress={0.18} />,
+    loading: () => <TransformationFallback progress={0} />,
   }
 );
 
@@ -87,9 +90,12 @@ export function CinematicScrollSection() {
   const [chapterIdx, setChapterIdx] = useState(0);
   const [fallbackProgress, setFallbackProgress] = useState(0);
   const [inView, setInView] = useState(false);
+  const [contextLost, setContextLost] = useState(false);
+  const lastFallbackRef = useRef(0);
 
   const renderTier = useRenderTier();
-  const use3D = renderTier !== "fallback";
+  const use3D = renderTier !== "fallback" && !contextLost;
+  const isMobile = renderTier === "mobile";
   const isTablet = renderTier === "tablet";
 
   useEffect(() => {
@@ -97,7 +103,7 @@ export function CinematicScrollSection() {
     if (!el) return;
     const observer = new IntersectionObserver(
       ([entry]) => setInView(entry.isIntersecting),
-      { rootMargin: "200px 0px 200px 0px", threshold: 0 }
+      { rootMargin: "320px 0px 320px 0px", threshold: 0 }
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -137,7 +143,10 @@ export function CinematicScrollSection() {
           setChapterIdx((prev) => (prev === nextIdx ? prev : nextIdx));
 
           if (!use3D) {
-            setFallbackProgress(p);
+            if (Math.abs(p - lastFallbackRef.current) > 0.006 || p === 0 || p === 1) {
+              lastFallbackRef.current = p;
+              setFallbackProgress(p);
+            }
           }
         },
       });
@@ -169,13 +178,13 @@ export function CinematicScrollSection() {
       id="transformation"
       aria-label="Digital business transformation interactive showcase"
       ref={trackRef}
-      className="relative h-[430vh] w-full bg-[#050505]"
+      className="relative h-[350svh] w-full bg-[#050505] sm:h-[400svh] lg:h-[430vh]"
     >
       <div className="sticky top-0 flex h-[100svh] w-full items-center overflow-hidden border-y border-white/[0.06]">
         <div
           ref={glowRef}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(209,240,51,0.09),transparent_58%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(209,240,51,0.09),transparent_58%)] lg:bg-[radial-gradient(circle_at_50%_45%,rgba(209,240,51,0.09),transparent_58%)]"
           style={{ opacity: 0.35 }}
         />
         <div
@@ -191,7 +200,9 @@ export function CinematicScrollSection() {
               <TransformationCanvas
                 progressRef={progressRef}
                 simplified={isTablet}
+                mobile={isMobile}
                 active={inView}
+                onContextLost={() => setContextLost(true)}
               />
             </WebGLErrorBoundary>
           ) : (
@@ -201,25 +212,25 @@ export function CinematicScrollSection() {
 
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050505]/85 via-transparent to-[#050505]/50"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050505]/92 via-[#050505]/25 via-40% to-[#050505]/45 lg:from-[#050505]/85 lg:via-transparent lg:to-[#050505]/50"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 w-full bg-gradient-to-r from-[#050505]/80 via-[#050505]/25 to-transparent lg:w-1/2"
+          className="pointer-events-none absolute inset-y-0 left-0 hidden w-1/2 bg-gradient-to-r from-[#050505]/80 via-[#050505]/25 to-transparent lg:block"
         />
 
         {/* Top Stage Bar */}
-        <div className="pointer-events-none absolute inset-x-0 top-20 z-20 mx-auto flex w-full items-center justify-between px-5 sm:px-8 lg:top-24 lg:px-12">
-          <div className="inline-flex items-center gap-2.5 rounded-full border border-white/[0.1] bg-[#080908]/88 px-3.5 py-1.5">
+        <div className="pointer-events-none absolute inset-x-0 top-[max(4.75rem,calc(env(safe-area-inset-top)+4rem))] z-20 mx-auto flex w-full items-center justify-between px-4 sm:top-20 sm:px-8 lg:top-24 lg:px-12">
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-[#080908]/88 px-3 py-1 sm:gap-2.5 sm:px-3.5 sm:py-1.5">
             <span className="h-1.5 w-1.5 rounded-full bg-lime" />
-            <span className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-ink-muted">
+            <span className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-ink-muted sm:text-[10.5px] sm:tracking-[0.18em]">
               Transformation Sequence
             </span>
           </div>
 
           <div
             ref={pctRef}
-            className="font-mono text-[11px] tabular-nums tracking-[0.2em] text-ink-subtle"
+            className="font-mono text-[10.5px] tabular-nums tracking-[0.18em] text-ink-subtle sm:text-[11px] sm:tracking-[0.2em]"
           >
             000%
           </div>
@@ -228,10 +239,10 @@ export function CinematicScrollSection() {
         {/* Synchronized Storytelling Overlay — stays rigidly locked to the lifting 05 screen */}
         <div
           className={cn(
-            "relative z-20 mx-auto flex h-full w-full flex-col px-5 sm:px-8 lg:px-12",
+            "relative z-20 mx-auto flex h-full w-full flex-col px-4 sm:px-8 lg:px-12",
             chapter.isFinale
-              ? "items-center justify-end pb-14 text-center sm:pb-20 lg:pb-24"
-              : "justify-end pb-16 sm:pb-20 lg:justify-center lg:pb-0"
+              ? "items-center justify-end pb-[max(3.75rem,calc(env(safe-area-inset-bottom)+3rem))] text-center sm:pb-20 lg:pb-24"
+              : "justify-end pb-[max(3.5rem,calc(env(safe-area-inset-bottom)+2.75rem))] sm:pb-20 lg:justify-center lg:pb-0"
           )}
         >
           <AnimatePresence mode="wait">
@@ -243,15 +254,15 @@ export function CinematicScrollSection() {
               transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
               className={cn(
                 chapter.isFinale
-                  ? "max-w-2xl px-6 py-4"
-                  : "max-w-md rounded-2xl border border-white/[0.08] bg-[#060706]/85 p-6 sm:p-7 lg:max-w-[460px] lg:border-transparent lg:bg-transparent lg:p-0"
+                  ? "max-w-2xl px-4 py-2 sm:px-6 sm:py-4"
+                  : "w-full max-w-md rounded-2xl border border-white/[0.08] bg-[#060706]/84 p-4 backdrop-blur-sm sm:p-6 lg:max-w-[460px] lg:rounded-none lg:border-transparent lg:bg-transparent lg:p-0 lg:backdrop-blur-none"
               )}
             >
               <p
                 className={cn(
-                  "font-mono text-[11px] uppercase tracking-[0.2em] text-lime",
+                  "font-mono text-[10px] uppercase tracking-[0.18em] text-lime sm:text-[11px] sm:tracking-[0.2em]",
                   chapter.isFinale &&
-                    "inline-flex items-center gap-2 rounded-full border border-lime/30 bg-[#050505]/90 px-4 py-1.5"
+                    "inline-flex items-center gap-2 rounded-full border border-lime/30 bg-[#050505]/90 px-3.5 py-1 sm:px-4 sm:py-1.5"
                 )}
               >
                 {chapter.index} — {chapter.eyebrow}
@@ -259,10 +270,10 @@ export function CinematicScrollSection() {
 
               <h2
                 className={cn(
-                  "mt-3.5 font-display font-semibold tracking-[-0.032em] text-ink",
+                  "mt-2 font-display font-semibold tracking-[-0.032em] text-ink sm:mt-3.5",
                   chapter.isFinale
-                    ? "text-[clamp(2.4rem,5.4vw,4.6rem)] leading-[1.0]"
-                    : "text-[clamp(1.7rem,3.4vw,3.05rem)] leading-[1.06]"
+                    ? "text-[clamp(2rem,8.5vw,4.6rem)] leading-[1.02] lg:leading-[1.0]"
+                    : "text-[clamp(1.32rem,5.2vw,3.05rem)] leading-[1.08] lg:leading-[1.06]"
                 )}
               >
                 {chapter.headline}
@@ -270,21 +281,21 @@ export function CinematicScrollSection() {
 
               <p
                 className={cn(
-                  "mt-4 leading-relaxed",
+                  "mt-2 leading-relaxed sm:mt-4",
                   chapter.isFinale
-                    ? "font-mono text-sm uppercase tracking-[0.24em] text-lime sm:text-base"
-                    : "max-w-md text-sm text-ink-muted sm:text-[15.5px]"
+                    ? "font-mono text-xs uppercase tracking-[0.22em] text-lime sm:text-base sm:tracking-[0.24em]"
+                    : "max-w-md text-[13px] text-ink-muted sm:text-[15.5px]"
                 )}
               >
                 {chapter.body}
               </p>
 
               {chapter.tags ? (
-                <div className="mt-5 flex flex-wrap gap-2">
+                <div className="mt-3 flex flex-wrap gap-1.5 sm:mt-5 sm:gap-2">
                   {chapter.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-full border border-lime/25 bg-lime/[0.08] px-3 py-1 font-mono text-[10.5px] uppercase tracking-[0.12em] text-lime-bright"
+                      className="rounded-full border border-lime/25 bg-lime/[0.08] px-2.5 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.1em] text-lime-bright sm:px-3 sm:py-1 sm:text-[10.5px] sm:tracking-[0.12em]"
                     >
                       {tag}
                     </span>
@@ -293,12 +304,12 @@ export function CinematicScrollSection() {
               ) : null}
 
               {chapter.legend ? (
-                <div className="mt-5 flex flex-wrap gap-2">
+                <div className="mt-3 flex flex-wrap gap-1.5 sm:mt-5 sm:gap-2">
                   {chapter.legend.map((label) => (
                     <span
                       key={label}
                       className={cn(
-                        "rounded-full border px-3 py-1 font-mono text-[10px] uppercase tracking-[0.12em]",
+                        "rounded-full border px-2.5 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.1em] sm:px-3 sm:py-1 sm:text-[10px] sm:tracking-[0.12em]",
                         chapter.index === "01"
                           ? "border-amber-400/25 bg-amber-400/[0.06] text-amber-200/85"
                           : "border-white/[0.12] bg-white/[0.03] text-ink-muted"
@@ -311,6 +322,32 @@ export function CinematicScrollSection() {
               ) : null}
             </motion.div>
           </AnimatePresence>
+        </div>
+
+        {/* Mobile Bottom Interactive Chapter Dots */}
+        <div
+          aria-label="Sequence chapters"
+          className="absolute inset-x-0 bottom-[max(0.6rem,env(safe-area-inset-bottom))] z-30 flex items-center justify-center gap-1 md:hidden"
+        >
+          {CHAPTERS.map((c, idx) => {
+            const active = idx === chapterIdx;
+            return (
+              <button
+                key={c.index}
+                type="button"
+                onClick={() => jumpToChapter(idx)}
+                aria-label={`Jump to chapter ${c.index}: ${c.eyebrow}`}
+                className="flex min-h-[32px] items-center px-1.5 focus-visible:outline-lime"
+              >
+                <span
+                  className={cn(
+                    "block h-1.5 rounded-full transition-all duration-200",
+                    active ? "w-7 bg-lime" : "w-2 bg-white/25"
+                  )}
+                />
+              </button>
+            );
+          })}
         </div>
 
         {/* Right Interactive Chapter Rail */}

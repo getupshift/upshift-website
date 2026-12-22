@@ -36,13 +36,13 @@ export function TestimonialsSection({
   return (
     <section
       id="testimonials"
-      className="relative overflow-hidden border-b border-white/[0.07] bg-[#060706] py-24 sm:py-28"
+      className="relative overflow-hidden border-b border-white/[0.07] bg-[#060706] py-16 sm:py-24 lg:py-28"
     >
       <div className="mx-auto w-full px-5 sm:px-8 lg:px-12">
-        <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
+        <div className="grid gap-6 sm:gap-8 lg:grid-cols-12 lg:items-end">
           <Reveal className="lg:col-span-7">
             <SectionEyebrow index="07" label="Client Perspectives" />
-            <h2 className="mt-6 font-display text-[clamp(2.1rem,4.5vw,3.8rem)] font-semibold leading-[1.03] tracking-[-0.032em] text-ink">
+            <h2 className="mt-5 font-display text-[clamp(1.9rem,6vw,3.8rem)] font-semibold leading-[1.05] tracking-[-0.032em] text-ink sm:mt-6 sm:leading-[1.03]">
               Good Work Speaks.{" "}
               <span className="text-ink-muted">People Make It Matter.</span>
             </h2>
@@ -56,11 +56,11 @@ export function TestimonialsSection({
           </Reveal>
         </div>
 
-        <div className="mt-14 grid gap-5 md:grid-cols-3">
+        <div className="mt-10 grid gap-4 sm:mt-14 sm:gap-5 md:grid-cols-3">
           {hasPublished
             ? testimonials!.map((item, idx) => (
                 <Reveal key={item.id} delay={idx * 0.08}>
-                  <article className="flex h-full flex-col justify-between rounded-[22px] border border-white/[0.1] bg-[#0a0c0b] p-7 sm:p-8">
+                  <article className="flex h-full flex-col justify-between rounded-[20px] border border-white/[0.1] bg-[#0a0c0b] p-5 sm:rounded-[22px] sm:p-7 lg:p-8">
                     <div>
                       <div className="flex items-center justify-between gap-3">
                         <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-lime/25 bg-lime/[0.08] text-lime">
@@ -94,7 +94,7 @@ export function TestimonialsSection({
               ))
             : PLACEHOLDER_SLOTS.map((slot, idx) => (
                 <Reveal key={slot.index} delay={idx * 0.08}>
-                  <div className="flex h-full flex-col justify-between rounded-[22px] border border-dashed border-white/[0.12] bg-[#0a0c0b]/70 p-7 sm:p-8">
+                  <div className="flex h-full flex-col justify-between rounded-[20px] border border-dashed border-white/[0.12] bg-[#0a0c0b]/70 p-5 sm:rounded-[22px] sm:p-7 lg:p-8">
                     <div>
                       <div className="flex items-center justify-between">
                         <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.02] text-lime/70">

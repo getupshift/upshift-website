@@ -156,7 +156,7 @@ export function ContactForm({ defaultService }: ContactFormProps) {
   };
 
   const inputBase =
-    "mt-2 w-full rounded-xl border border-white/[0.11] bg-[#080908] px-4 py-3.5 text-sm text-ink placeholder:text-ink-subtle transition-colors focus:border-lime/65 focus:outline-none focus:ring-1 focus:ring-lime/35";
+    "mt-2 w-full rounded-xl border border-white/[0.11] bg-[#080908] px-4 py-3.5 text-base text-ink placeholder:text-ink-subtle transition-colors focus:border-lime/65 focus:outline-none focus:ring-1 focus:ring-lime/35 sm:text-sm";
 
   const displayEmail = getDisplayContactEmail();
 
@@ -164,7 +164,7 @@ export function ContactForm({ defaultService }: ContactFormProps) {
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="rounded-[26px] border border-white/[0.09] bg-[#0b0d0c] p-6 sm:p-9 lg:p-10"
+      className="rounded-[22px] border border-white/[0.09] bg-[#0b0d0c] p-5 sm:rounded-[26px] sm:p-9 lg:p-10"
       aria-label="Project inquiry form"
     >
       <div className="mb-8">
@@ -427,7 +427,7 @@ export function ContactForm({ defaultService }: ContactFormProps) {
         <button
           type="submit"
           disabled={status.state === "submitting"}
-          className="btn-lime inline-flex items-center justify-center gap-2 rounded-full bg-lime px-8 py-4 text-sm font-semibold text-[#050505] disabled:cursor-not-allowed disabled:opacity-65"
+          className="btn-lime inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-lime px-8 py-4 text-sm font-semibold text-[#050505] disabled:cursor-not-allowed disabled:opacity-65 sm:w-auto"
         >
           {status.state === "submitting" ? (
             <>

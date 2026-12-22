@@ -15,18 +15,18 @@ export function FaqSection({ items }: { items?: FaqItem[] }) {
   return (
     <section
       id="faq"
-      className="relative overflow-hidden border-b border-white/[0.07] bg-[#050505] py-24 sm:py-32"
+      className="relative overflow-hidden border-b border-white/[0.07] bg-[#050505] py-16 sm:py-24 lg:py-32"
     >
       <div className="mx-auto w-full px-5 sm:px-8 lg:px-12">
-        <div className="grid gap-12 lg:grid-cols-12">
+        <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
           <Reveal className="lg:col-span-5">
             <div className="lg:sticky lg:top-28">
               <SectionEyebrow index="08" label="FAQ" />
-              <h2 className="mt-6 font-display text-[clamp(2.15rem,4.4vw,3.75rem)] font-semibold leading-[1.03] tracking-[-0.032em] text-ink">
+              <h2 className="mt-5 font-display text-[clamp(1.9rem,6vw,3.75rem)] font-semibold leading-[1.05] tracking-[-0.032em] text-ink sm:mt-6 sm:leading-[1.03]">
                 Questions? Let&apos;s Make{" "}
                 <span className="text-ink-muted">Things Clear.</span>
               </h2>
-              <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-ink-muted">
+              <p className="mt-4 max-w-sm text-[14.5px] leading-relaxed text-ink-muted sm:mt-5 sm:text-[15px]">
                 Straight answers to common questions about how we work, modern
                 search visibility, automation, and getting a project underway.
               </p>
@@ -51,9 +51,9 @@ export function FaqSection({ items }: { items?: FaqItem[] }) {
                         onClick={() =>
                           setOpenId((prev) => (prev === item.id ? null : item.id))
                         }
-                        className="group flex w-full items-start justify-between gap-6 py-5 text-left transition-colors"
+                        className="group flex w-full items-start justify-between gap-4 py-4 text-left transition-colors sm:gap-6 sm:py-5"
                       >
-                        <div className="flex items-start gap-4">
+                        <div className="flex items-start gap-3 sm:gap-4">
                           <span
                             className={cn(
                               "mt-1 font-mono text-[11px] tabular-nums transition-colors",
@@ -64,7 +64,7 @@ export function FaqSection({ items }: { items?: FaqItem[] }) {
                           </span>
                           <span
                             className={cn(
-                              "font-display text-lg font-medium tracking-[-0.015em] transition-colors sm:text-xl",
+                              "font-display text-[17px] font-medium tracking-[-0.015em] transition-colors sm:text-xl",
                               isOpen
                                 ? "text-ink"
                                 : "text-ink/85 group-hover:text-ink"
@@ -102,7 +102,7 @@ export function FaqSection({ items }: { items?: FaqItem[] }) {
                           }}
                           className="overflow-hidden"
                         >
-                          <p className="pb-6 pl-9 pr-12 text-[15px] leading-relaxed text-ink-muted">
+                          <p className="pb-5 pl-0 pr-2 text-[14.5px] leading-relaxed text-ink-muted sm:pb-6 sm:pl-9 sm:pr-12 sm:text-[15px]">
                             {item.answer}
                           </p>
                         </motion.div>

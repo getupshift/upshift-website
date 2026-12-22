@@ -25,15 +25,15 @@ export default function AboutPage() {
         description="UPSHIFT represents momentum, clarity, and practical progress. We partner with founders, SMBs, and growing enterprises to replace outdated digital friction with refined experiences and dependable systems."
       />
 
-      <section className="border-b border-white/[0.08] bg-[#050505] py-20 sm:py-28">
-        <div className="mx-auto grid w-full items-center gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:px-12">
+      <section className="border-b border-white/[0.08] bg-[#050505] py-14 sm:py-24 lg:py-28">
+        <div className="mx-auto grid w-full items-center gap-10 px-5 sm:gap-12 sm:px-8 lg:grid-cols-12 lg:px-12">
           <Reveal className="lg:col-span-5">
-            <div className="relative flex aspect-square max-w-md flex-col items-center justify-center rounded-[32px] border border-white/[0.09] bg-[#0a0c0b]">
+            <div className="relative mx-auto flex aspect-square max-w-xs flex-col items-center justify-center rounded-[26px] border border-white/[0.09] bg-[#0a0c0b] sm:max-w-md sm:rounded-[32px] lg:mx-0">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(209,240,51,0.14)_0%,transparent_70%)]"
+                className="pointer-events-none absolute h-52 w-52 rounded-full bg-[radial-gradient(circle,rgba(209,240,51,0.14)_0%,transparent_70%)] sm:h-64 sm:w-64"
               />
-              <BrandMark height={78} className="relative z-10" />
+              <BrandMark height={64} className="relative z-10 sm:h-[78px] sm:w-auto" />
               <p className="relative z-10 mt-5 font-display text-3xl font-bold italic tracking-[0.05em] text-ink">
                 {siteConfig.name}
               </p>

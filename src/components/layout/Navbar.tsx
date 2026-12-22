@@ -93,7 +93,9 @@ export function Navbar() {
       <header
         className={cn(
           "fixed inset-x-0 top-0 z-50 transition-all duration-500",
-          scrolled ? "px-3 pt-3 sm:px-5 sm:pt-3.5" : "px-0 pt-0"
+          scrolled
+            ? "px-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-5 sm:pt-3.5"
+            : "px-0 pt-[env(safe-area-inset-top)]"
         )}
       >
         <nav
@@ -101,8 +103,8 @@ export function Navbar() {
           className={cn(
             "relative mx-auto flex items-center justify-between transition-all duration-300",
             scrolled
-              ? "w-full rounded-full border border-white/[0.11] bg-[#080908]/92 px-4 py-2.5 shadow-[0_12px_36px_-18px_rgba(0,0,0,0.85)] backdrop-blur-md sm:px-6"
-              : "w-full border-b border-transparent bg-gradient-to-b from-[#050505]/85 to-transparent px-5 py-5 sm:px-8 lg:px-12"
+              ? "w-full rounded-full border border-white/[0.11] bg-[#080908]/92 px-4 py-2 shadow-[0_12px_36px_-18px_rgba(0,0,0,0.85)] backdrop-blur-md sm:px-6 sm:py-2.5"
+              : "w-full border-b border-transparent bg-gradient-to-b from-[#050505]/85 to-transparent px-4 py-3.5 sm:px-8 sm:py-5 lg:px-12"
           )}
         >
           {/* Left: Official UPSHIFT Logo Mark + Italic Wordmark */}
@@ -329,9 +331,9 @@ export function Navbar() {
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav-drawer"
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.12] bg-white/[0.04] text-ink transition-colors hover:border-lime/50 lg:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-white/[0.12] bg-white/[0.04] text-ink transition-colors active:bg-white/[0.08] lg:hidden"
           >
-            {mobileOpen ? <X size={19} /> : <Menu size={19} />}
+            {mobileOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
         </nav>
       </header>
@@ -348,7 +350,7 @@ export function Navbar() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.24 }}
-            className="fixed inset-0 z-40 flex flex-col justify-between overflow-y-auto bg-[#050505] px-6 pb-10 pt-24 lg:hidden"
+            className="fixed inset-0 z-40 flex h-[100dvh] flex-col justify-between overflow-y-auto overscroll-contain bg-[#050505] px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(5.5rem,calc(env(safe-area-inset-top)+4.5rem))] sm:px-6 lg:hidden"
           >
             <div className="bg-architectural-grid pointer-events-none absolute inset-0 opacity-40" />
 
@@ -375,10 +377,10 @@ export function Navbar() {
                           onClick={() => setMobileServicesOpen((prev) => !prev)}
                           aria-expanded={mobileServicesOpen}
                           aria-label="Toggle services submenu"
-                          className="flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.12] text-ink-muted"
+                          className="flex h-11 w-11 items-center justify-center rounded-full border border-white/[0.12] text-ink-muted active:bg-white/[0.06]"
                         >
                           <ChevronDown
-                            size={16}
+                            size={18}
                             className={cn(
                               "transition-transform",
                               mobileServicesOpen && "rotate-180 text-lime"
@@ -392,13 +394,13 @@ export function Navbar() {
                             <p className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-lime">
                               AI &amp; Automation
                             </p>
-                            <div className="flex flex-col gap-1.5">
+                            <div className="flex flex-col">
                               {aiServices.map((s) => (
                                 <Link
                                   key={s.slug}
                                   href={`/services/${s.slug}`}
                                   onClick={() => setOpenForPath(null)}
-                                  className="text-sm text-ink-muted hover:text-ink"
+                                  className="py-2 text-[15px] text-ink-muted active:text-lime"
                                 >
                                   {s.title}
                                 </Link>
@@ -409,13 +411,13 @@ export function Navbar() {
                             <p className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-lime">
                               Engineering
                             </p>
-                            <div className="flex flex-col gap-1.5">
+                            <div className="flex flex-col">
                               {engineeringServices.map((s) => (
                                 <Link
                                   key={s.slug}
                                   href={`/services/${s.slug}`}
                                   onClick={() => setOpenForPath(null)}
-                                  className="text-sm text-ink-muted hover:text-ink"
+                                  className="py-2 text-[15px] text-ink-muted active:text-lime"
                                 >
                                   {s.title}
                                 </Link>
@@ -426,13 +428,13 @@ export function Navbar() {
                             <p className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-lime">
                               Growth &amp; Brand
                             </p>
-                            <div className="flex flex-col gap-1.5">
+                            <div className="flex flex-col">
                               {growthServices.map((s) => (
                                 <Link
                                   key={s.slug}
                                   href={`/services/${s.slug}`}
                                   onClick={() => setOpenForPath(null)}
-                                  className="text-sm text-ink-muted hover:text-ink"
+                                  className="py-2 text-[15px] text-ink-muted active:text-lime"
                                 >
                                   {s.title}
                                 </Link>

@@ -54,7 +54,7 @@ export default async function BlogDetailPage({
   return (
     <>
       <JsonLd data={blogJsonLd} />
-      <article className="border-b border-white/[0.08] bg-[#050505] pb-24 pt-32 sm:pt-40">
+      <article className="border-b border-white/[0.08] bg-[#050505] pb-16 pt-28 sm:pb-24 sm:pt-40">
         <div className="mx-auto max-w-[780px] px-5 sm:px-8">
           <Link
             href="/blog"
@@ -64,7 +64,7 @@ export default async function BlogDetailPage({
             Back to Blog
           </Link>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3 font-mono text-[11px] uppercase tracking-[0.16em]">
+          <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10.5px] uppercase tracking-[0.16em] sm:mt-8 sm:text-[11px]">
             <span className="text-lime">{post.category}</span>
             <span className="text-white/25">·</span>
             <span className="text-ink-subtle">{post.readTime}</span>
@@ -72,15 +72,15 @@ export default async function BlogDetailPage({
             <span className="text-ink-subtle">{post.publishedDate}</span>
           </div>
 
-          <h1 className="mt-5 font-display text-[clamp(2.1rem,4.8vw,3.6rem)] font-semibold leading-[1.06] tracking-[-0.032em] text-ink">
+          <h1 className="mt-4 font-display text-[clamp(1.8rem,6.5vw,3.6rem)] font-semibold leading-[1.08] tracking-[-0.032em] text-ink sm:mt-5 sm:leading-[1.06]">
             {post.title}
           </h1>
 
-          <p className="mt-5 text-lg leading-relaxed text-ink-muted">
+          <p className="mt-4 text-base leading-relaxed text-ink-muted sm:mt-5 sm:text-lg">
             {post.excerpt}
           </p>
 
-          <div className="mt-10 rounded-[22px] border border-lime/25 bg-lime/[0.05] p-6 sm:p-7">
+          <div className="mt-8 rounded-[20px] border border-lime/25 bg-lime/[0.05] p-5 sm:mt-10 sm:rounded-[22px] sm:p-7">
             <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-lime">
               Quick Answer
             </p>

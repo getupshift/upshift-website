@@ -50,13 +50,13 @@ export default async function ServicesPage() {
         description="AI agents, automation, data science, SaaS and mobile engineering, CRM/ERP platforms, cloud infrastructure, search visibility (SEO, GEO & AEO), and branding—built under one roof."
       />
 
-      <section className="bg-[#050505] py-20 sm:py-28">
-        <div className="mx-auto w-full space-y-24 px-5 sm:px-8 lg:px-12">
+      <section className="bg-[#050505] py-14 sm:py-24 lg:py-28">
+        <div className="mx-auto w-full space-y-16 px-5 sm:space-y-24 sm:px-8 lg:px-12">
           {SERVICE_CATEGORIES.map((category) => {
             const list = servicesList.filter((s) => s.category === category);
             return (
               <div key={category} id={category.toLowerCase().replace(/[^a-z0-9]+/g, "-")}>
-                <div className="mb-10 flex items-end justify-between border-b border-white/[0.09] pb-4">
+                <div className="mb-7 flex items-end justify-between border-b border-white/[0.09] pb-4 sm:mb-10">
                   <div>
                     <p className="font-mono text-xs uppercase tracking-[0.2em] text-lime">
                       {category}
@@ -70,10 +70,10 @@ export default async function ServicesPage() {
                   </span>
                 </div>
 
-                <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+                <div className="grid gap-4 sm:gap-6 md:grid-cols-2 xl:grid-cols-3">
                   {list.map((service, idx) => (
                     <Reveal key={service.slug} delay={idx * 0.04}>
-                      <SpotlightCard className="flex h-full flex-col justify-between p-7 sm:p-8">
+                      <SpotlightCard className="flex h-full flex-col justify-between p-5 sm:p-7 lg:p-8">
                         <div>
                           <div className="flex items-center justify-between">
                             <span className="font-mono text-xs uppercase tracking-[0.18em] text-lime">
@@ -131,7 +131,7 @@ export default async function ServicesPage() {
           })}
 
           <Reveal delay={0.1}>
-            <div className="flex flex-col gap-6 rounded-[24px] border border-dashed border-lime/35 bg-lime/[0.04] p-8 sm:flex-row sm:items-center sm:justify-between sm:p-10">
+            <div className="flex flex-col gap-5 rounded-[22px] border border-dashed border-lime/35 bg-lime/[0.04] p-6 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:rounded-[24px] sm:p-10">
               <div className="flex items-start gap-4">
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-lime/30 bg-lime/[0.1] text-lime">
                   <Sparkles size={20} />

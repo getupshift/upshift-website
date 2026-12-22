@@ -8,19 +8,19 @@ export function WhyChooseUsSection() {
   return (
     <section
       id="why-upshift"
-      className="relative overflow-hidden border-b border-white/[0.07] bg-[#070807] py-24 sm:py-32"
+      className="relative overflow-hidden border-b border-white/[0.07] bg-[#070807] py-16 sm:py-24 lg:py-32"
     >
       <div className="mx-auto w-full px-5 sm:px-8 lg:px-12">
-        <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
+        <div className="grid gap-6 sm:gap-10 lg:grid-cols-12 lg:items-end">
           <Reveal className="lg:col-span-7">
             <SectionEyebrow index="03" label="Why Choose Us" />
-            <h2 className="mt-6 font-display text-[clamp(2.1rem,4.5vw,3.9rem)] font-semibold leading-[1.03] tracking-[-0.032em] text-ink">
+            <h2 className="mt-5 font-display text-[clamp(1.9rem,6vw,3.9rem)] font-semibold leading-[1.05] tracking-[-0.032em] text-ink sm:mt-6 sm:leading-[1.03]">
               Technology Should Make{" "}
               <span className="text-ink-muted">Business Easier.</span>
             </h2>
           </Reveal>
           <Reveal delay={0.08} className="lg:col-span-5">
-            <p className="max-w-md text-[15px] leading-relaxed text-ink-muted lg:ml-auto">
+            <p className="max-w-md text-[14.5px] leading-relaxed text-ink-muted sm:text-[15px] lg:ml-auto">
               Goodbye, outdated systems and vague agency promises. We focus on
               thoughtful execution, honest expectations, and work that holds up
               in the real world.
@@ -29,7 +29,7 @@ export function WhyChooseUsSection() {
         </div>
 
         {/* Asymmetric 12-col editorial bento grid for 7 differentiators */}
-        <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-12">
+        <div className="mt-10 grid gap-4 sm:mt-14 sm:grid-cols-2 lg:grid-cols-12">
           {differentiatorsData.map((item, idx) => {
             const spanClass =
               idx === 0
@@ -42,7 +42,7 @@ export function WhyChooseUsSection() {
 
             return (
               <Reveal key={item.index} delay={idx * 0.05} className={cn(spanClass)}>
-                <SpotlightCard className="group flex h-full flex-col justify-between p-7 sm:p-8">
+                <SpotlightCard className="group flex h-full flex-col justify-between p-5 sm:p-7 lg:p-8">
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-xs text-lime">
                       {item.index}
@@ -52,7 +52,7 @@ export function WhyChooseUsSection() {
                     </span>
                   </div>
 
-                  <div className="mt-8">
+                  <div className="mt-6 sm:mt-8">
                     <h3 className="font-display text-xl font-semibold tracking-[-0.02em] text-ink sm:text-[1.45rem]">
                       {item.title}
                     </h3>

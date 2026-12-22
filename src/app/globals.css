@@ -42,6 +42,8 @@ html {
   background-color: var(--bg);
   color: var(--fg);
   scroll-padding-top: 6rem;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
@@ -51,6 +53,16 @@ body {
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Lenis smooth scroll base rules */
@@ -122,8 +134,10 @@ html.lenis body {
   will-change: transform;
 }
 
-.animate-marquee:hover {
-  animation-play-state: paused;
+@media (hover: hover) and (pointer: fine) {
+  .animate-marquee:hover {
+    animation-play-state: paused;
+  }
 }
 
 @keyframes pulse-slow {
@@ -171,20 +185,23 @@ html.lenis body {
   z-index: 1;
 }
 
-.btn-lime:hover:not(:disabled) {
-  background-color: #e2fa6b;
-  box-shadow:
-    0 0 28px rgba(209, 240, 51, 0.46),
-    0 8px 22px -10px rgba(209, 240, 51, 0.52);
-  transform: translateY(-2px);
-}
+@media (hover: hover) and (pointer: fine) {
+  .btn-lime:hover:not(:disabled) {
+    background-color: #e2fa6b;
+    box-shadow:
+      0 0 28px rgba(209, 240, 51, 0.46),
+      0 8px 22px -10px rgba(209, 240, 51, 0.52);
+    transform: translateY(-2px);
+  }
 
-.btn-lime:hover:not(:disabled)::after {
-  transform: translate3d(120%, 0, 0);
+  .btn-lime:hover:not(:disabled)::after {
+    transform: translate3d(120%, 0, 0);
+  }
 }
 
 .btn-lime:active:not(:disabled) {
-  transform: translateY(0);
+  background-color: #e2fa6b;
+  transform: scale(0.985);
 }
 
 @media (prefers-reduced-motion: reduce) {

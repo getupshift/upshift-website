@@ -19,18 +19,18 @@ export function ProcessSection() {
     <section
       id="process"
       ref={containerRef}
-      className="relative overflow-hidden border-b border-white/[0.07] bg-[#050505] py-24 sm:py-32"
+      className="relative overflow-hidden border-b border-white/[0.07] bg-[#050505] py-16 sm:py-24 lg:py-32"
     >
       <div className="mx-auto w-full px-5 sm:px-8 lg:px-12">
-        <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
+        <div className="grid gap-6 sm:gap-8 lg:grid-cols-12 lg:items-end">
           <Reveal className="lg:col-span-7">
             <SectionEyebrow index="04" label="Our Process" />
-            <h2 className="mt-6 font-display text-[clamp(2.15rem,4.7vw,4rem)] font-semibold leading-[1.03] tracking-[-0.032em] text-ink">
+            <h2 className="mt-5 font-display text-[clamp(1.9rem,6vw,4rem)] font-semibold leading-[1.05] tracking-[-0.032em] text-ink sm:mt-6 sm:leading-[1.03]">
               From Idea to <span className="lime-glow-text">Impact.</span>
             </h2>
           </Reveal>
           <Reveal delay={0.1} className="lg:col-span-5">
-            <p className="max-w-md text-[15px] leading-relaxed text-ink-muted lg:ml-auto">
+            <p className="max-w-md text-[14.5px] leading-relaxed text-ink-muted sm:text-[15px] lg:ml-auto">
               A predictable five-step workflow designed to keep momentum high,
               decisions simple, and surprises out of the launch week.
             </p>
@@ -38,7 +38,7 @@ export function ProcessSection() {
         </div>
 
         {/* Timeline Spine */}
-        <div className="relative mt-16 lg:mt-20">
+        <div className="relative mt-12 sm:mt-16 lg:mt-20">
           {/* Desktop horizontal animated line */}
           <div
             aria-hidden="true"
@@ -50,10 +50,10 @@ export function ProcessSection() {
             />
           </div>
 
-          {/* Mobile/Tablet vertical animated line */}
+          {/* Mobile/Tablet vertical animated line (dead-center on 40px node) */}
           <div
             aria-hidden="true"
-            className="absolute bottom-6 left-[1.15rem] top-6 w-px bg-white/[0.08] lg:hidden"
+            className="absolute bottom-6 left-5 top-5 w-px -translate-x-1/2 bg-white/[0.08] lg:hidden"
           >
             <motion.div
               style={{ scaleY: lineScale }}

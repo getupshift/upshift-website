@@ -24,13 +24,13 @@ export default function InsightsPage() {
         description="Straightforward articles answering the questions founders and business owners ask most—built for human clarity, traditional search, and AI discovery."
       />
 
-      <section className="border-b border-white/[0.08] bg-[#050505] py-20 sm:py-28">
+      <section className="border-b border-white/[0.08] bg-[#050505] py-14 sm:py-24 lg:py-28">
         <div className="mx-auto w-full px-5 sm:px-8 lg:px-12">
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className="grid gap-5 sm:gap-6 md:grid-cols-2">
             {insightsArticles.map((article, idx) => (
               <Reveal key={article.slug} delay={idx * 0.06}>
                 <Link href={`/insights/${article.slug}`} className="group block h-full">
-                  <SpotlightCard className="flex h-full flex-col justify-between p-8 sm:p-10">
+                  <SpotlightCard className="flex h-full flex-col justify-between p-5 sm:p-8 lg:p-10">
                     <div>
                       <div className="flex items-center justify-between gap-4">
                         <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-lime">

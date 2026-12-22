@@ -19,7 +19,7 @@ export default function BlogPage() {
         title="Ideas, Guides & Lessons From Building."
         description="Straightforward articles on AI automation, modern engineering, data clarity, and search visibility—written for founders, operators, and modern teams."
       />
-      <section className="border-b border-white/[0.08] bg-[#050505] py-20 sm:py-24">
+      <section className="border-b border-white/[0.08] bg-[#050505] py-14 sm:py-20 lg:py-24">
         <BlogListClient />
       </section>
       <FinalCtaSection />

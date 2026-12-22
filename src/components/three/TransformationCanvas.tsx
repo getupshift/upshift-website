@@ -16,7 +16,9 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 interface SceneProps {
   progressRef: React.MutableRefObject<number>;
   simplified?: boolean;
+  mobile?: boolean;
   active?: boolean;
+  onContextLost?: () => void;
 }
 
 function seeded(i: number, offset: number) {
@@ -340,7 +342,11 @@ function LegacyClutter({
 const NODE_COUNT = 54;
 const UP_AXIS = new THREE.Vector3(0, 1, 0);
 
-function TransformationScene({ progressRef, simplified = false }: SceneProps) {
+function TransformationScene({
+  progressRef,
+  simplified = false,
+  mobile = false,
+}: SceneProps) {
   const { camera, size } = useThree();
   const dampedProgress = useRef(0);
   const pointer = useRef({ x: 0, y: 0 });
@@ -387,7 +393,7 @@ function TransformationScene({ progressRef, simplified = false }: SceneProps) {
   );
 
   const sparkData = useMemo(() => {
-    const count = simplified ? 32 : NODE_COUNT;
+    const count = mobile ? 24 : simplified ? 32 : NODE_COUNT;
     const arr = [];
     for (let i = 0; i < count; i++) {
       const a = seeded(i, 1) * Math.PI * 2;
@@ -406,7 +412,7 @@ function TransformationScene({ progressRef, simplified = false }: SceneProps) {
       });
     }
     return arr;
-  }, [simplified]);
+  }, [mobile, simplified]);
 
   useEffect(() => {
     const mesh = instancedRef.current;
@@ -427,6 +433,7 @@ function TransformationScene({ progressRef, simplified = false }: SceneProps) {
 
   useEffect(() => {
     const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
       pointer.current.x = (e.clientX / window.innerWidth - 0.5) * 0.32;
       pointer.current.y = (e.clientY / window.innerHeight - 0.5) * 0.2;
     };
@@ -469,15 +476,16 @@ function TransformationScene({ progressRef, simplified = false }: SceneProps) {
     const launchRaw = smoothstep(0.89, 1.0, p);
     const launchEase = launchRaw * launchRaw * (2.2 - 1.2 * launchRaw);
 
-    const sideShift = size.width >= 1024 ? 1.85 : 0;
-    if (stageGroupRef.current) {
-      stageGroupRef.current.position.x = sideShift * (1 - smoothstep(0.68, 0.81, p));
-    }
+    const aspect = size.width / Math.max(1, size.height);
+    const isDesktopWide = size.width >= 1024 && aspect >= 0.92;
+    const isPortrait = aspect < 0.92;
 
-    const camX =
-      lerp(1.4, 0.4, diagnose) * (1 - capEnter) +
-      lerp(-0.35, 0.05, ecosystemLock) * (1 - finaleMerge) +
-      pointer.current.x * (1 - logoReveal * 0.6);
+    const camXBase = isPortrait
+      ? lerp(0.85, 0.25, diagnose) * (1 - capEnter) +
+        lerp(-0.2, 0.04, ecosystemLock) * (1 - finaleMerge)
+      : lerp(1.4, 0.4, diagnose) * (1 - capEnter) +
+        lerp(-0.35, 0.05, ecosystemLock) * (1 - finaleMerge);
+    const camX = camXBase + pointer.current.x * (1 - logoReveal * 0.6);
     const camY =
       lerp(-0.35, 0.25, diagnose) * (1 - ecosystemLock) +
       lerp(2.45, 0.12, finaleMerge) * ecosystemLock -
@@ -488,6 +496,50 @@ function TransformationScene({ progressRef, simplified = false }: SceneProps) {
 
     camera.position.set(camX, camY, camZ);
     camera.lookAt(0, lerp(0, 0.08, logoReveal), 0);
+
+    if (stageGroupRef.current) {
+      if (isDesktopWide) {
+        stageGroupRef.current.position.set(
+          1.85 * (1 - smoothstep(0.68, 0.81, p)),
+          0,
+          0
+        );
+        stageGroupRef.current.scale.setScalar(1);
+      } else {
+        const halfTan = Math.tan(THREE.MathUtils.degToRad(38 / 2));
+        const visibleH = 2 * camZ * halfTan;
+        const visibleW = visibleH * aspect;
+
+        if (isPortrait) {
+          // Fit stages 01-04 and stage 05 (logo + halo rings) cleanly inside the
+          // upper open viewport above the bottom storytelling card.
+          const stagesScale = Math.min(
+            1,
+            (visibleW * 0.94) / 5.55,
+            (visibleH * 0.5) / 4.75
+          );
+          const finaleScale = Math.min(
+            1,
+            (visibleW * 0.94) / 4.65,
+            (visibleH * 0.52) / 4.35
+          );
+          const fitScale = lerp(stagesScale, finaleScale, logoReveal);
+          const stagesY = visibleH * 0.135;
+          const finaleY = visibleH * 0.105 - 0.72 * fitScale;
+          stageGroupRef.current.position.set(
+            0,
+            lerp(stagesY, finaleY, logoReveal),
+            0
+          );
+          stageGroupRef.current.scale.setScalar(Math.max(0.28, fitScale));
+        } else {
+          // Compact landscape (<1024px wide or short mobile landscape)
+          const fitScale = Math.min(1, (visibleH * 0.86) / 4.85);
+          stageGroupRef.current.position.set(0, 0, 0);
+          stageGroupRef.current.scale.setScalar(Math.max(0.32, fitScale));
+        }
+      }
+    }
 
     // Chapter 01 & 02: Disconnected Legacy Tools -> X-Ray Diagnostic Explosion
     if (legacyGroupRef.current) {
@@ -691,7 +743,7 @@ function TransformationScene({ progressRef, simplified = false }: SceneProps) {
     }
   });
 
-  const ringSegs = simplified ? 48 : 72;
+  const ringSegs = mobile ? 40 : simplified ? 48 : 72;
 
   return (
     <>
@@ -699,7 +751,7 @@ function TransformationScene({ progressRef, simplified = false }: SceneProps) {
       <directionalLight position={[5, 6, 5]} intensity={1.9} color="#f5f8f2" />
       <directionalLight position={[-5, -2, 3]} intensity={0.95} color="#d1f033" />
 
-      <Environment resolution={128} frames={1}>
+      <Environment resolution={mobile ? 64 : 128} frames={1}>
         <Lightformer
           form="rect"
           intensity={2.4}
@@ -815,7 +867,7 @@ function TransformationScene({ progressRef, simplified = false }: SceneProps) {
 
         <group ref={platformRef} visible={false}>
           <mesh position={[0, -0.06, 0]}>
-            <cylinderGeometry args={[2.55, 2.68, 0.14, simplified ? 36 : 48]} />
+            <cylinderGeometry args={[2.55, 2.68, 0.14, mobile ? 28 : simplified ? 36 : 48]} />
             <meshStandardMaterial color="#101411" metalness={0.85} roughness={0.3} />
           </mesh>
           <mesh position={[0, 0.018, 0]} rotation={[Math.PI / 2, 0, 0]}>
@@ -911,12 +963,14 @@ function TransformationScene({ progressRef, simplified = false }: SceneProps) {
 export default function TransformationCanvas({
   progressRef,
   simplified = false,
+  mobile = false,
   active = true,
+  onContextLost,
 }: SceneProps) {
   return (
     <Canvas
       frameloop={active ? "always" : "never"}
-      dpr={[1, simplified ? 1.1 : 1.35]}
+      dpr={[1, mobile ? 1.35 : simplified ? 1.15 : 1.35]}
       camera={{ position: [1.4, -0.35, 7.6], fov: 38 }}
       gl={{
         antialias: true,
@@ -924,9 +978,21 @@ export default function TransformationCanvas({
         powerPreference: "high-performance",
         stencil: false,
       }}
-      className="h-full w-full"
+      onCreated={({ gl }) => {
+        const canvas = gl.domElement;
+        const handleLost = (event: Event) => {
+          event.preventDefault();
+          onContextLost?.();
+        };
+        canvas.addEventListener("webglcontextlost", handleLost, false);
+      }}
+      className="h-full w-full touch-pan-y"
     >
-      <TransformationScene progressRef={progressRef} simplified={simplified} />
+      <TransformationScene
+        progressRef={progressRef}
+        simplified={simplified}
+        mobile={mobile}
+      />
     </Canvas>
   );
 }

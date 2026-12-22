@@ -28,11 +28,11 @@ export function BlogListClient() {
 
   return (
     <div className="mx-auto w-full px-5 sm:px-8 lg:px-12">
-      {/* Category Filters */}
+      {/* Category Filters — horizontally scrollable on mobile */}
       <div
         role="tablist"
         aria-label="Filter blog posts by category"
-        className="flex flex-wrap items-center gap-2"
+        className="no-scrollbar -mx-5 flex flex-nowrap items-center gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
       >
         {BLOG_CATEGORIES.map((cat) => {
           const active = category === cat;
@@ -44,7 +44,7 @@ export function BlogListClient() {
               aria-selected={active}
               onClick={() => setCategory(cat)}
               className={cn(
-                "relative rounded-full px-4 py-2 text-xs font-medium tracking-wide transition-colors sm:text-[13px]",
+                "relative min-h-[40px] shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-xs font-medium tracking-wide transition-colors sm:text-[13px]",
                 active ? "text-[#050505]" : "text-ink-muted hover:text-ink"
               )}
             >
@@ -65,8 +65,8 @@ export function BlogListClient() {
 
       {/* Featured Lead Post */}
       {featured ? (
-        <Link href={`/blog/${featured.slug}`} className="group mt-10 block">
-          <SpotlightCard className="p-8 sm:p-11 lg:p-12">
+        <Link href={`/blog/${featured.slug}`} className="group mt-8 block sm:mt-10">
+          <SpotlightCard className="p-5 sm:p-11 lg:p-12">
             <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
               <div className="lg:col-span-7">
                 <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] uppercase tracking-[0.18em]">
@@ -128,7 +128,7 @@ export function BlogListClient() {
               transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             >
               <Link href={`/blog/${post.slug}`} className="group block h-full">
-                <SpotlightCard className="flex h-full flex-col justify-between p-7 sm:p-8">
+                <SpotlightCard className="flex h-full flex-col justify-between p-5 sm:p-7 lg:p-8">
                   <div>
                     <div className="flex items-center justify-between gap-3">
                       <span className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-lime">

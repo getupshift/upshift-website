@@ -24,11 +24,11 @@ export default function SolutionsPage() {
         description="Whether you are launching your first flagship product or connecting legacy departments across a growing enterprise, we meet you where you are and build the right next layer."
       />
 
-      <section className="border-b border-white/[0.08] bg-[#050505] py-20 sm:py-28">
-        <div className="mx-auto w-full space-y-6 px-5 sm:px-8 lg:px-12">
+      <section className="border-b border-white/[0.08] bg-[#050505] py-14 sm:py-24 lg:py-28">
+        <div className="mx-auto w-full space-y-5 px-5 sm:space-y-6 sm:px-8 lg:px-12">
           {solutionsData.map((stage, idx) => (
             <Reveal key={stage.id} delay={idx * 0.05}>
-              <SpotlightCard className="p-8 sm:p-10">
+              <SpotlightCard className="p-5 sm:p-8 lg:p-10">
                 <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
                   <div className="lg:col-span-5">
                     <p className="font-mono text-xs uppercase tracking-[0.18em] text-lime">

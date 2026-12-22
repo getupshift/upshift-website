@@ -7,6 +7,9 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { usePathname } from "next/navigation";
 
 gsap.registerPlugin(ScrollTrigger);
+if (typeof window !== "undefined") {
+  ScrollTrigger.config({ ignoreMobileResize: true });
+}
 
 declare global {
   interface Window {
@@ -26,8 +29,11 @@ export function SmoothScrollProvider({
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
+    const isFinePointer = window.matchMedia(
+      "(hover: hover) and (pointer: fine)"
+    ).matches;
 
-    if (reducedMotion) {
+    if (reducedMotion || !isFinePointer) {
       return;
     }
 
@@ -35,7 +41,7 @@ export function SmoothScrollProvider({
       lerp: 0.14,
       wheelMultiplier: 1.0,
       smoothWheel: true,
-      touchMultiplier: 1.2,
+      autoResize: true,
     });
 
     lenisRef.current = lenis;

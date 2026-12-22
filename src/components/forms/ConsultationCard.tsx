@@ -130,7 +130,7 @@ export function ConsultationCard() {
   };
 
   return (
-    <div className="relative mx-auto w-full max-w-[500px] overflow-hidden rounded-[28px] border border-white/[0.12] bg-[#0b0d0c] p-7 shadow-[0_28px_70px_-28px_rgba(0,0,0,0.92)] sm:p-8 lg:ml-auto lg:mr-0">
+    <div className="relative mx-auto w-full max-w-[500px] overflow-hidden rounded-[22px] border border-white/[0.12] bg-[#0b0d0c] p-5 shadow-[0_28px_70px_-28px_rgba(0,0,0,0.92)] sm:rounded-[28px] sm:p-8 lg:ml-auto lg:mr-0">
       {/* Subtle electric chartreuse top accent line */}
       <div
         aria-hidden="true"
@@ -147,7 +147,7 @@ export function ConsultationCard() {
         className="relative z-10"
         aria-label="Free consultation request"
       >
-        <h2 className="font-display text-[1.7rem] font-semibold leading-tight tracking-[-0.025em] text-ink sm:text-[1.85rem]">
+        <h2 className="font-display text-[1.5rem] font-semibold leading-tight tracking-[-0.025em] text-ink sm:text-[1.85rem]">
           Get a free consultation
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-ink-muted">
@@ -190,7 +190,7 @@ export function ConsultationCard() {
             aria-invalid={Boolean(errors.name)}
             aria-describedby={errors.name ? "consult-err-name" : undefined}
             className={cn(
-              "mt-2 w-full rounded-xl border border-white/[0.12] bg-[#060706] px-4 py-3 text-sm text-ink placeholder:text-ink-subtle transition-colors focus:border-lime/70 focus:outline-none focus:ring-1 focus:ring-lime/35",
+              "mt-2 w-full rounded-xl border border-white/[0.12] bg-[#060706] px-4 py-3 text-base text-ink placeholder:text-ink-subtle transition-colors focus:border-lime/70 focus:outline-none focus:ring-1 focus:ring-lime/35 sm:text-sm",
               errors.name && "border-red-400/70"
             )}
           />
@@ -223,7 +223,7 @@ export function ConsultationCard() {
             aria-invalid={Boolean(errors.phone)}
             aria-describedby={errors.phone ? "consult-err-phone" : undefined}
             className={cn(
-              "mt-2 w-full rounded-xl border border-white/[0.12] bg-[#060706] px-4 py-3 text-sm text-ink placeholder:text-ink-subtle transition-colors focus:border-lime/70 focus:outline-none focus:ring-1 focus:ring-lime/35",
+              "mt-2 w-full rounded-xl border border-white/[0.12] bg-[#060706] px-4 py-3 text-base text-ink placeholder:text-ink-subtle transition-colors focus:border-lime/70 focus:outline-none focus:ring-1 focus:ring-lime/35 sm:text-sm",
               errors.phone && "border-red-400/70"
             )}
           />
@@ -261,7 +261,7 @@ export function ConsultationCard() {
                   aria-pressed={selected}
                   onClick={() => toggleChip(chip)}
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-[13px] font-medium transition-all duration-150 focus-visible:outline-lime",
+                    "inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3.5 py-2 text-[13px] font-medium transition-all duration-150 focus-visible:outline-lime",
                     selected
                       ? "border-lime bg-lime text-[#050505] shadow-[0_0_18px_rgba(209,240,51,0.22)]"
                       : "border-white/[0.15] bg-[#060706] text-ink/85 hover:border-lime/45 hover:text-ink"
@@ -337,7 +337,7 @@ export function ConsultationCard() {
         <button
           type="submit"
           disabled={status.state === "submitting"}
-          className="btn-lime mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-lime px-6 py-3.5 text-[15px] font-semibold text-[#050505] disabled:cursor-not-allowed disabled:opacity-65"
+          className="btn-lime mt-6 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-lime px-6 py-3.5 text-[15px] font-semibold text-[#050505] disabled:cursor-not-allowed disabled:opacity-65"
         >
           {status.state === "submitting" ? (
             <>
