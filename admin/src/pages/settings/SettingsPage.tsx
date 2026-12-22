@@ -202,20 +202,25 @@ export function SettingsPage() {
                 </tr>
               </thead>
               <tbody>
-                {team.map((m) => (
-                  <tr key={m.id}>
-                    <td>
-                      <div style={{ fontWeight: 600 }}>{m.fullName}</div>
-                      {m.designation && <div className="subtle">{m.designation}</div>}
-                    </td>
-                    <td className="muted">{m.email}</td>
-                    <td><Badge tone={m.roleSlug === "super_admin" ? "purple" : "blue"}>{m.roleName}</Badge></td>
-                    <td><Badge tone={m.isActive ? "green" : "red"}>{m.isActive ? "Active" : "Inactive"}</Badge></td>
-                    <td className="muted">{formatDateTime(m.lastLoginAt)}</td>
-                    <td style={{ textAlign: "right" }}>
-                      {can("team.manage") && (
-                        <div className="row" style={{ justifyContent: "flex-end", gap: 6 }}>
-                          {(user?.roleSlug === "super_admin" || m.roleSlug !== "super_admin") && (
+                {team.map((m) => {
+                  const isSuperAdmin = user?.roleSlug === "super_admin";
+                  const canManageTarget =
+                    can("team.manage") &&
+                    (isSuperAdmin || (m.roleSlug !== "admin" && m.roleSlug !== "super_admin"));
+
+                  return (
+                    <tr key={m.id}>
+                      <td>
+                        <div style={{ fontWeight: 600 }}>{m.fullName}</div>
+                        {m.designation && <div className="subtle">{m.designation}</div>}
+                      </td>
+                      <td className="muted">{m.email}</td>
+                      <td><Badge tone={m.roleSlug === "super_admin" ? "purple" : "blue"}>{m.roleName}</Badge></td>
+                      <td><Badge tone={m.isActive ? "green" : "red"}>{m.isActive ? "Active" : "Inactive"}</Badge></td>
+                      <td className="muted">{formatDateTime(m.lastLoginAt)}</td>
+                      <td style={{ textAlign: "right" }}>
+                        {canManageTarget && (
+                          <div className="row" style={{ justifyContent: "flex-end", gap: 6 }}>
                             <button
                               type="button"
                               className="btn btn-secondary btn-sm"
@@ -223,28 +228,28 @@ export function SettingsPage() {
                             >
                               <Edit3 size={13} /> Edit
                             </button>
-                          )}
-                          {m.id !== user?.id && (
-                            <button type="button" className="btn btn-secondary btn-sm" onClick={() => void toggleActive(m)}>
-                              {m.isActive ? "Deactivate" : "Reactivate"}
-                            </button>
-                          )}
-                          {user?.roleSlug === "super_admin" && m.id !== user?.id && (
-                            <button
-                              type="button"
-                              className="btn btn-ghost btn-icon"
-                              aria-label={`Delete ${m.fullName}`}
-                              title="Delete user"
-                              onClick={() => setDeleteTarget(m)}
-                            >
-                              <Trash2 size={14} color="var(--danger)" />
-                            </button>
-                          )}
-                        </div>
-                      )}
-                    </td>
-                  </tr>
-                ))}
+                            {m.id !== user?.id && (
+                              <button type="button" className="btn btn-secondary btn-sm" onClick={() => void toggleActive(m)}>
+                                {m.isActive ? "Deactivate" : "Reactivate"}
+                              </button>
+                            )}
+                            {isSuperAdmin && m.id !== user?.id && (
+                              <button
+                                type="button"
+                                className="btn btn-ghost btn-icon"
+                                aria-label={`Delete ${m.fullName}`}
+                                title="Delete user"
+                                onClick={() => setDeleteTarget(m)}
+                              >
+                                <Trash2 size={14} color="var(--danger)" />
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

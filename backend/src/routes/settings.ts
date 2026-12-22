@@ -201,11 +201,18 @@ settingsRoutes.patch("/team/:id", requirePermission("team.manage"), async (c) =>
   if (!target) return fail(c, 404, "NOT_FOUND", "Team member not found.");
 
   const targetSlug = (target.roles as unknown as { slug?: string } | null)?.slug;
-  if (
-    (targetSlug === "super_admin" || parsed.data.roleSlug === "super_admin") &&
-    auth.user.roleSlug !== "super_admin"
-  ) {
-    return fail(c, 403, "FORBIDDEN", "Only a Super Admin can modify Super Admin accounts or roles.");
+  if (auth.user.roleSlug !== "super_admin") {
+    if (targetSlug === "admin" || targetSlug === "super_admin") {
+      return fail(
+        c,
+        403,
+        "FORBIDDEN",
+        "Only a Super Admin can edit, deactivate, or reactivate Admin and Super Admin accounts."
+      );
+    }
+    if (parsed.data.roleSlug === "super_admin") {
+      return fail(c, 403, "FORBIDDEN", "Only a Super Admin can assign the Super Admin role.");
+    }
   }
 
   if (id === auth.user.id && parsed.data.isActive === false) {
