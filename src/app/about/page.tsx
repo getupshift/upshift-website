@@ -1,5 +1,6 @@
 import { PageHeader } from "@/components/layout/PageHeader";
 import { ValuePropSection } from "@/components/sections/ValuePropSection";
+import { DivisionShowcaseSection } from "@/components/home/DivisionShowcaseSection";
 import { WhyChooseUsSection } from "@/components/sections/WhyChooseUsSection";
 import { TechEcosystemSection } from "@/components/sections/TechEcosystemSection";
 import { FinalCtaSection } from "@/components/sections/FinalCtaSection";
@@ -95,6 +96,7 @@ export default function AboutPage() {
       </section>
 
       <ValuePropSection />
+      <DivisionShowcaseSection />
       <WhyChooseUsSection />
       <TechEcosystemSection />
       <FinalCtaSection />

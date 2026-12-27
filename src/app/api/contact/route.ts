@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { consultationSchema, contactSchema } from "@/lib/contact-schema";
+import { ALL_DIVISION_LABELS, inferDivisionFromService, type DivisionId } from "@/lib/divisions";
 
 const RATE_WINDOW_MS = 10 * 60 * 1000;
 const RATE_MAX_REQUESTS = 5;
@@ -70,24 +71,30 @@ function buildInquiry(body: unknown):
     }
 
     const needsText = d.needs.join(", ");
+    const resolvedDivision: DivisionId = d.division ?? inferDivisionFromService(needsText);
+    const divisionLabel = ALL_DIVISION_LABELS[resolvedDivision];
     return {
       ok: true,
       value: {
         kind: "consultation",
-        subject: `[UPSHIFT Consultation] ${d.name} — ${needsText}`,
+        subject: `[${divisionLabel} Consultation] ${d.name} — ${needsText}`,
         html: `
           <div style="font-family: Arial, sans-serif; color: #111; line-height: 1.6;">
             <h2 style="margin-bottom: 8px;">New Free Consultation Request</h2>
+            <p><strong>Division:</strong> ${escapeHtml(divisionLabel)}</p>
             <p><strong>Name:</strong> ${escapeHtml(d.name)}</p>
             <p><strong>Phone / WhatsApp:</strong> ${escapeHtml(d.phone)}</p>
             <p><strong>Needs:</strong> ${escapeHtml(needsText)}</p>
+            ${d.sourcePage ? `<p><strong>Source Page:</strong> ${escapeHtml(d.sourcePage)}</p>` : ""}
           </div>
         `,
         webhookPayload: {
           type: "consultation",
+          division: resolvedDivision,
           name: d.name,
           phone: d.phone,
           needs: d.needs,
+          ...(d.sourcePage ? { sourcePage: d.sourcePage } : {}),
         },
       },
     };
@@ -116,28 +123,47 @@ function buildInquiry(body: unknown):
       message: "Submission could not be accepted.",
     };
   }
+  if (typeof d.formStartedAt === "number" && Date.now() - d.formStartedAt < 1200) {
+    return {
+      ok: false,
+      spam: true,
+      fieldErrors: {},
+      message: "Please take a moment before submitting the form.",
+    };
+  }
+
+  const resolvedDivision: DivisionId = d.division ?? inferDivisionFromService(d.service);
+  const divisionLabel = ALL_DIVISION_LABELS[resolvedDivision];
 
   return {
     ok: true,
     value: {
       kind: "contact",
-      subject: `[UPSHIFT Inquiry] ${d.businessName} — ${d.service}`,
+      subject: `[${divisionLabel} Inquiry] ${d.businessName} — ${d.service}`,
       html: `
         <div style="font-family: Arial, sans-serif; color: #111; line-height: 1.6;">
-          <h2 style="margin-bottom: 8px;">New Project Inquiry</h2>
+          <h2 style="margin-bottom: 8px;">New ${escapeHtml(divisionLabel)} Inquiry</h2>
+          <p><strong>Division:</strong> ${escapeHtml(divisionLabel)}</p>
           <p><strong>Name:</strong> ${escapeHtml(d.name)}</p>
-          <p><strong>Business:</strong> ${escapeHtml(d.businessName)}</p>
+          <p><strong>Business / Company:</strong> ${escapeHtml(d.businessName)}</p>
           <p><strong>Email:</strong> ${escapeHtml(d.email)}</p>
           <p><strong>Phone:</strong> ${escapeHtml(d.phone || "Not provided")}</p>
-          <p><strong>Service:</strong> ${escapeHtml(d.service)}</p>
-          <p><strong>Budget:</strong> ${escapeHtml(d.budget || "Not specified")}</p>
+          <p><strong>Service / Solution:</strong> ${escapeHtml(d.service)}</p>
+          ${d.budget ? `<p><strong>Budget:</strong> ${escapeHtml(d.budget)}</p>` : ""}
+          ${d.timeline ? `<p><strong>Timeline:</strong> ${escapeHtml(d.timeline)}</p>` : ""}
+          ${d.existingTools ? `<p><strong>Existing Tools:</strong> ${escapeHtml(d.existingTools)}</p>` : ""}
+          ${d.expectedUsage ? `<p><strong>Expected Usage:</strong> ${escapeHtml(d.expectedUsage)}</p>` : ""}
+          ${d.sourcePage ? `<p><strong>Source Page:</strong> ${escapeHtml(d.sourcePage)}</p>` : ""}
           <hr style="margin: 16px 0; border: none; border-top: 1px solid #e5e5e5;" />
-          <p><strong>Project Description:</strong></p>
+          ${d.businessProblem ? `<p><strong>Business Problem:</strong></p><p style="white-space: pre-wrap;">${escapeHtml(d.businessProblem)}</p>` : ""}
+          <p><strong>Project Details / Requirements:</strong></p>
           <p style="white-space: pre-wrap;">${escapeHtml(d.description)}</p>
+          ${d.additionalInfo ? `<p><strong>Additional Information:</strong></p><p style="white-space: pre-wrap;">${escapeHtml(d.additionalInfo)}</p>` : ""}
         </div>
       `,
       webhookPayload: {
         type: "contact",
+        division: resolvedDivision,
         name: d.name,
         businessName: d.businessName,
         email: d.email,
@@ -145,6 +171,12 @@ function buildInquiry(body: unknown):
         service: d.service,
         budget: d.budget || null,
         description: d.description,
+        timeline: d.timeline || null,
+        existingTools: d.existingTools || null,
+        businessProblem: d.businessProblem || null,
+        expectedUsage: d.expectedUsage || null,
+        additionalInfo: d.additionalInfo || null,
+        sourcePage: d.sourcePage || null,
       },
     },
   };

@@ -18,6 +18,8 @@ import {
 import {
   DEMO_REQUEST_STATUSES,
   DEMO_REQUEST_STATUS_META,
+  DIVISIONS,
+  DIVISION_META,
   PREFERRED_CONTACT_LABELS,
   PRODUCT_CATEGORIES,
   PRODUCT_PRICING_MODE_LABELS,
@@ -70,6 +72,7 @@ export function ProductsPage() {
   const [prodSearch, setProdSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
+  const [divisionFilter, setDivisionFilter] = useState("all");
   const [editing, setEditing] = useState<ProductRecord | "new" | null>(null);
   const [deleteProduct, setDeleteProduct] = useState<ProductRecord | null>(null);
 
@@ -177,6 +180,7 @@ export function ProductsPage() {
     return products.filter((p) => {
       if (statusFilter !== "all" && p.productStatus !== statusFilter) return false;
       if (categoryFilter !== "all" && p.category !== categoryFilter) return false;
+      if (divisionFilter !== "all" && (p.division ?? "ai") !== divisionFilter) return false;
       if (prodSearch.trim()) {
         const q = prodSearch.trim().toLowerCase();
         if (
@@ -189,7 +193,7 @@ export function ProductsPage() {
       }
       return true;
     });
-  }, [products, statusFilter, categoryFilter, prodSearch]);
+  }, [products, statusFilter, categoryFilter, divisionFilter, prodSearch]);
 
   const stats = useMemo(() => {
     const active = products.filter((p) => !p.isArchived);
@@ -411,6 +415,17 @@ export function ProductsPage() {
             </div>
             <select
               className="select"
+              style={{ width: 165 }}
+              value={divisionFilter}
+              onChange={(e) => setDivisionFilter(e.target.value)}
+            >
+              <option value="all">All Divisions</option>
+              {DIVISIONS.map((d) => (
+                <option key={d} value={d}>{DIVISION_META[d].label}</option>
+              ))}
+            </select>
+            <select
+              className="select"
               style={{ width: 170 }}
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
@@ -458,7 +473,7 @@ export function ProductsPage() {
                   <thead>
                     <tr>
                       <th>Product</th>
-                      <th>Category</th>
+                      <th>Category / Division</th>
                       <th>Release Status</th>
                       <th>Visibility</th>
                       <th>Pricing</th>
@@ -492,7 +507,14 @@ export function ProductsPage() {
                             </div>
                           </div>
                         </td>
-                        <td className="muted">{p.category}</td>
+                        <td className="muted">
+                          <div>{p.category}</div>
+                          <div style={{ marginTop: 3 }}>
+                            <Badge tone={DIVISION_META[p.division ?? "ai"].tone}>
+                              {DIVISION_META[p.division ?? "ai"].shortLabel}
+                            </Badge>
+                          </div>
+                        </td>
                         <td>
                           {can("products.write") ? (
                             <select

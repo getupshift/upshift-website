@@ -1,4 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
+import { normalizeDivision, type DivisionId } from "@/lib/divisions";
 import { workProjects, type WorkCategory, type WorkProject } from "@/data/work";
 import { servicesData, type ServiceCategory, type ServiceItem } from "@/data/services";
 import { faqItems, type FaqItem } from "@/data/faqs";
@@ -15,6 +16,7 @@ export interface PublicTestimonial {
 
 export interface PublicWorkProject extends Omit<WorkProject, "badge"> {
   badge: "Concept Study" | "Client Project";
+  division?: DivisionId;
   results?: string[];
   isFromCms?: boolean;
 }
@@ -65,6 +67,7 @@ export async function getPublicWorkProjects(): Promise<PublicWorkProject[]> {
   const rows = await supabasePublicSelect<{
     id: string;
     slug: string;
+    division?: string | null;
     title: string;
     client_name: string | null;
     is_concept_study: boolean;
@@ -82,7 +85,7 @@ export async function getPublicWorkProjects(): Promise<PublicWorkProject[]> {
     image_ids: string[] | null;
     is_featured: boolean;
   }>(
-    "portfolio_items?select=id,slug,title,client_name,is_concept_study,category,description,case_study_content,services_provided,results,image_ids,is_featured&status=eq.published&order=is_featured.desc,sort_order.asc,created_at.desc"
+    "portfolio_items?select=id,slug,division,title,client_name,is_concept_study,category,description,case_study_content,services_provided,results,image_ids,is_featured&status=eq.published&order=is_featured.desc,sort_order.asc,created_at.desc"
   );
 
   if (!rows || rows.length === 0) {
@@ -115,6 +118,7 @@ export async function getPublicWorkProjects(): Promise<PublicWorkProject[]> {
 
     return {
       slug: r.slug,
+      division: normalizeDivision(r.division) ?? "studio",
       index: String(idx + 1).padStart(2, "0"),
       title: r.title,
       category: normalizedCategory,
@@ -217,6 +221,7 @@ export async function getPublicServices(): Promise<ServiceItem[]> {
 
   const rows = await supabasePublicSelect<{
     slug: string;
+    division?: string | null;
     name: string;
     category: string;
     tagline: string | null;
@@ -225,7 +230,7 @@ export async function getPublicServices(): Promise<ServiceItem[]> {
     benefits: string[] | null;
     sort_order: number;
   }>(
-    "services?select=slug,name,category,tagline,description,features,benefits,sort_order&status=eq.published&order=sort_order.asc,created_at.desc"
+    "services?select=slug,division,name,category,tagline,description,features,benefits,sort_order&status=eq.published&order=sort_order.asc,created_at.desc"
   );
 
   if (!rows || rows.length === 0) return servicesData;

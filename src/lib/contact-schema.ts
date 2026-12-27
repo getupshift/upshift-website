@@ -26,7 +26,59 @@ export const BUDGET_OPTIONS = [
   "₹10,00,000+ / $12k+",
 ] as const;
 
+export const DIVISION_IDS = ["parent", "studio", "automate", "ai"] as const;
+export type ContactDivision = (typeof DIVISION_IDS)[number];
+
+export const STUDIO_SERVICE_OPTIONS = [
+  "Website Development",
+  "Landing Page Development",
+  "UI/UX Design",
+  "Business Websites",
+  "Website Redesign",
+  "E-commerce Website",
+  "Brand & Digital Identity",
+  "Multiple Studio Services",
+] as const;
+
+export const STUDIO_TIMELINE_OPTIONS = [
+  "Flexible / Not sure yet",
+  "ASAP (2–4 weeks)",
+  "1–2 months",
+  "2–3 months",
+  "3+ months",
+] as const;
+
+export const AUTOMATE_SERVICE_OPTIONS = [
+  "AI Chatbots",
+  "Lead Automation",
+  "Customer Enquiry Automation",
+  "Workflow Automation",
+  "CRM Integrations",
+  "Multiple Automation Workflows",
+  "Not Sure Yet — Help Us Map It",
+] as const;
+
+export const AI_SOLUTION_OPTIONS = [
+  "AI Voice Receptionist",
+  "WhatsApp AI Agents",
+  "AI Customer Support",
+  "AI Appointment Assistants",
+  "UPSHIFT Chat Product Demo",
+  "UPSHIFT Reception Product Demo",
+  "Multiple AI Assistants",
+  "Not Sure Yet",
+] as const;
+
+export const AI_USAGE_OPTIONS = [
+  "Prefer to discuss",
+  "Under 500 conversations / month",
+  "500 – 2,500 conversations / month",
+  "2,500 – 10,000 conversations / month",
+  "10,000+ conversations / month",
+] as const;
+
 export const contactSchema = z.object({
+  division: z.enum(DIVISION_IDS).optional(),
   name: z
     .string()
     .trim()
@@ -55,6 +107,13 @@ export const contactSchema = z.object({
     .trim()
     .min(15, "Tell us a bit more about your project (at least 15 characters).")
     .max(3000, "Please keep the description under 3,000 characters."),
+  timeline: z.string().trim().max(120).optional().or(z.literal("")),
+  existingTools: z.string().trim().max(400).optional().or(z.literal("")),
+  businessProblem: z.string().trim().max(2000).optional().or(z.literal("")),
+  expectedUsage: z.string().trim().max(300).optional().or(z.literal("")),
+  additionalInfo: z.string().trim().max(2000).optional().or(z.literal("")),
+  sourcePage: z.string().trim().max(240).optional().or(z.literal("")),
+  formStartedAt: z.number().optional(),
   website: z.string().max(0).optional().or(z.literal("")),
 });
 
@@ -73,6 +132,8 @@ export const CONSULTATION_CHIPS = [
 
 export const consultationSchema = z.object({
   type: z.literal("consultation"),
+  division: z.enum(DIVISION_IDS).optional(),
+  sourcePage: z.string().trim().max(240).optional().or(z.literal("")),
   name: z
     .string()
     .trim()

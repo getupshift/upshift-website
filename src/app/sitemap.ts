@@ -4,10 +4,13 @@ import { servicesData } from "@/data/services";
 import { workProjects } from "@/data/work";
 import { insightsArticles } from "@/data/insights";
 import { blogPosts } from "@/data/blog";
+import { studioServices } from "@/data/studio";
+import { automateServices } from "@/data/automate";
+import { aiServices } from "@/data/ai";
 import { getPublicProducts } from "@/lib/public-products";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const lastModified = new Date("2026-12-23");
+  const lastModified = new Date("2026-12-24");
   const products = await getPublicProducts().catch(() => []);
 
   const staticRoutes: Array<{
@@ -16,6 +19,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: number;
   }> = [
     { path: "", changeFrequency: "weekly", priority: 1.0 },
+    { path: "/studio", changeFrequency: "weekly", priority: 0.95 },
+    { path: "/automate", changeFrequency: "weekly", priority: 0.95 },
+    { path: "/ai", changeFrequency: "weekly", priority: 0.95 },
     { path: "/services", changeFrequency: "monthly", priority: 0.9 },
     { path: "/products", changeFrequency: "weekly", priority: 0.9 },
     { path: "/solutions", changeFrequency: "monthly", priority: 0.85 },
@@ -28,12 +34,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/terms-and-conditions", changeFrequency: "yearly", priority: 0.4 },
   ];
 
+  const divisionServiceRoutes = [
+    ...studioServices.map((s) => s.href),
+    ...automateServices.map((s) => s.href),
+    ...aiServices.map((s) => s.href),
+  ];
+
   return [
     ...staticRoutes.map((route) => ({
       url: `${siteConfig.siteUrl}${route.path || "/"}`,
       lastModified,
       changeFrequency: route.changeFrequency,
       priority: route.priority,
+    })),
+    ...divisionServiceRoutes.map((path) => ({
+      url: `${siteConfig.siteUrl}${path}`,
+      lastModified,
+      changeFrequency: "monthly" as const,
+      priority: 0.88,
     })),
     ...products.map((p) => ({
       url: `${siteConfig.siteUrl}/products/${p.slug}`,

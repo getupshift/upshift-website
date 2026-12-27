@@ -54,6 +54,7 @@ contentRoutes.post("/services", requirePermission("services.write"), async (c) =
     .insert({
       name: d.name,
       slug: d.slug,
+      division: d.division,
       category: d.category,
       tagline: d.tagline || null,
       description: d.description,
@@ -99,6 +100,7 @@ contentRoutes.patch("/services/:id", requirePermission("services.write"), async 
   const patch: Record<string, unknown> = {};
   if (d.name !== undefined) patch.name = d.name;
   if (d.slug !== undefined) patch.slug = d.slug;
+  if (d.division !== undefined) patch.division = d.division;
   if (d.category !== undefined) patch.category = d.category;
   if (d.tagline !== undefined) patch.tagline = d.tagline || null;
   if (d.description !== undefined) patch.description = d.description;
@@ -193,6 +195,7 @@ contentRoutes.post("/portfolio", requirePermission("portfolio.write"), async (c)
     .insert({
       title: d.title,
       slug: d.slug,
+      division: d.division,
       client_name: d.clientName || null,
       is_concept_study: d.isConceptStudy,
       category: d.category,
@@ -223,7 +226,7 @@ contentRoutes.post("/portfolio", requirePermission("portfolio.write"), async (c)
     summary: `Created portfolio entry ${d.title} (${status}).`,
     ip: getClientIp(c.req.raw.headers),
   });
-  void revalidatePublicSite(["public-work"], ["/", "/work", `/work/${data.slug}`]);
+  void revalidatePublicSite(["public-work"], ["/", "/studio", "/work", `/work/${data.slug}`]);
   return ok(c, mapPortfolio(data as Record<string, unknown>), 201);
 });
 
@@ -242,6 +245,7 @@ contentRoutes.patch("/portfolio/:id", requirePermission("portfolio.write"), asyn
   const patch: Record<string, unknown> = {};
   if (d.title !== undefined) patch.title = d.title;
   if (d.slug !== undefined) patch.slug = d.slug;
+  if (d.division !== undefined) patch.division = d.division;
   if (d.clientName !== undefined) patch.client_name = d.clientName || null;
   if (d.isConceptStudy !== undefined) patch.is_concept_study = d.isConceptStudy;
   if (d.category !== undefined) patch.category = d.category;
@@ -269,7 +273,7 @@ contentRoutes.patch("/portfolio/:id", requirePermission("portfolio.write"), asyn
     .select("*")
     .maybeSingle();
   if (error || !data) return fail(c, 404, "NOT_FOUND", "Portfolio entry not found.");
-  void revalidatePublicSite(["public-work"], ["/", "/work", `/work/${data.slug}`]);
+  void revalidatePublicSite(["public-work"], ["/", "/studio", "/work", `/work/${data.slug}`]);
   return ok(c, mapPortfolio(data as Record<string, unknown>));
 });
 

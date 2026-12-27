@@ -88,7 +88,34 @@ export function OverviewPage() {
             <span className="kpi-icon green"><Sparkles size={16} /></span>
           </div>
           <div className="kpi-value">{kpis.conversionRatePct}%</div>
-          <div className="kpi-meta">{kpis.convertedLeads} converted leads</div>
+          <div className="kpi-meta">{kpis.convertedLeads} converted · {kpis.qualifiedLeads} qualified</div>
+        </div>
+
+        <div className="card kpi-card">
+          <div className="kpi-top">
+            <span>Studio Leads</span>
+            <span className="kpi-icon"><Briefcase size={16} /></span>
+          </div>
+          <div className="kpi-value">{kpis.studioLeads}</div>
+          <div className="kpi-meta">UPSHIFT Studio enquiries</div>
+        </div>
+
+        <div className="card kpi-card">
+          <div className="kpi-top">
+            <span>Automate Leads</span>
+            <span className="kpi-icon blue"><Users size={16} /></span>
+          </div>
+          <div className="kpi-value">{kpis.automateLeads}</div>
+          <div className="kpi-meta">UPSHIFT Automate enquiries</div>
+        </div>
+
+        <div className="card kpi-card">
+          <div className="kpi-top">
+            <span>AI Leads</span>
+            <span className="kpi-icon green"><Sparkles size={16} /></span>
+          </div>
+          <div className="kpi-value">{kpis.aiLeads}</div>
+          <div className="kpi-meta">UPSHIFT AI enquiries</div>
         </div>
 
         <div className="card kpi-card">
@@ -154,6 +181,30 @@ export function OverviewPage() {
       <div className="grid-2" style={{ marginBottom: 16 }}>
         <div className="card">
           <div className="card-header">
+            <div>
+              <h2 className="card-title">Leads by Division</h2>
+              <p className="card-desc">Studio, Automate, AI, and general parent enquiries</p>
+            </div>
+          </div>
+          <HorizontalDistribution
+            items={(charts.leadsByDivision ?? []).map((d) => ({
+              label: d.label,
+              count: d.count,
+              color:
+                d.division === "ai"
+                  ? "#16865B"
+                  : d.division === "automate"
+                    ? "#315FEA"
+                    : d.division === "studio"
+                      ? "#17191F"
+                      : "#737782",
+            }))}
+            emptyText="No leads recorded yet. Enquiries from /, /studio, /automate, and /ai appear here."
+          />
+        </div>
+
+        <div className="card">
+          <div className="card-header">
             <h2 className="card-title">Lead Pipeline Breakdown</h2>
           </div>
           <HorizontalDistribution
@@ -165,7 +216,9 @@ export function OverviewPage() {
             emptyText="No leads yet. Incoming enquiries will populate your conversion funnel."
           />
         </div>
+      </div>
 
+      <div className="grid-2" style={{ marginBottom: 16 }}>
         <div className="card">
           <div className="card-header">
             <h2 className="card-title">Project Status Distribution</h2>
@@ -178,6 +231,19 @@ export function OverviewPage() {
             }))}
             emptyText="No projects created yet."
           />
+        </div>
+        <div className="card">
+          <div className="card-header">
+            <h2 className="card-title">Division Snapshot</h2>
+          </div>
+          <div className="stack" style={{ padding: 18, gap: 10 }}>
+            <div className="row-between"><span className="muted">UPSHIFT Studio</span><strong>{kpis.studioLeads}</strong></div>
+            <div className="row-between"><span className="muted">UPSHIFT Automate</span><strong>{kpis.automateLeads}</strong></div>
+            <div className="row-between"><span className="muted">UPSHIFT AI</span><strong>{kpis.aiLeads}</strong></div>
+            <div className="row-between"><span className="muted">Parent / General</span><strong>{kpis.parentLeads}</strong></div>
+            <hr className="divider" style={{ margin: "4px 0" }} />
+            <div className="row-between"><span className="muted">Qualified / Closed</span><strong>{kpis.qualifiedLeads} / {kpis.closedLeads}</strong></div>
+          </div>
         </div>
       </div>
 

@@ -7,6 +7,7 @@ import {
   BUDGET_OPTIONS,
   SERVICE_OPTIONS,
   contactSchema,
+  type ContactDivision,
   type ContactFormValues,
 } from "@/lib/contact-schema";
 import { getDisplayContactEmail, siteConfig } from "@/config/site";
@@ -21,9 +22,10 @@ type FormStatus =
 
 interface ContactFormProps {
   defaultService?: string;
+  defaultDivision?: ContactDivision;
 }
 
-export function ContactForm({ defaultService }: ContactFormProps) {
+export function ContactForm({ defaultService, defaultDivision }: ContactFormProps) {
   const initialService =
     defaultService &&
     SERVICE_OPTIONS.some(
@@ -35,6 +37,7 @@ export function ContactForm({ defaultService }: ContactFormProps) {
       : SERVICE_OPTIONS[0];
 
   const [values, setValues] = useState<ContactFormValues>({
+    division: defaultDivision,
     name: "",
     businessName: "",
     email: "",
@@ -42,6 +45,7 @@ export function ContactForm({ defaultService }: ContactFormProps) {
     service: initialService,
     budget: BUDGET_OPTIONS[0],
     description: "",
+    sourcePage: "/contact",
     website: "",
   });
 

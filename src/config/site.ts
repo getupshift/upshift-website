@@ -54,13 +54,11 @@ export const siteConfig = {
   ] as const,
   nav: [
     { label: "Home", href: "/" },
-    { label: "Services", href: "/services" },
+    { label: "Divisions", href: "/#divisions" },
     { label: "Products", href: "/products" },
-    { label: "Solutions", href: "/solutions" },
     { label: "Work", href: "/work" },
-    { label: "Blog", href: "/blog" },
-    { label: "About", href: "/about" },
     { label: "Insights", href: "/insights" },
+    { label: "About", href: "/about" },
   ] as const,
   copyrightYear: 2026,
 } as const;

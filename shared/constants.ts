@@ -6,6 +6,19 @@ export const ROLE_SLUGS = [
 ] as const;
 export type RoleSlug = (typeof ROLE_SLUGS)[number];
 
+export const DIVISIONS = ["parent", "studio", "automate", "ai"] as const;
+export type Division = (typeof DIVISIONS)[number];
+
+export const DIVISION_META: Record<
+  Division,
+  { label: string; shortLabel: string; tone: "neutral" | "indigo" | "blue" | "green"; href: string }
+> = {
+  parent: { label: "UPSHIFT (Parent)", shortLabel: "Parent", tone: "neutral", href: "/" },
+  studio: { label: "UPSHIFT Studio", shortLabel: "Studio", tone: "indigo", href: "/studio" },
+  automate: { label: "UPSHIFT Automate", shortLabel: "Automate", tone: "blue", href: "/automate" },
+  ai: { label: "UPSHIFT AI", shortLabel: "AI", tone: "green", href: "/ai" },
+};
+
 export const LEAD_STATUSES = [
   "new",
   "contacted",
@@ -13,6 +26,7 @@ export const LEAD_STATUSES = [
   "proposal_sent",
   "negotiation",
   "converted",
+  "closed",
   "lost",
 ] as const;
 export type LeadStatus = (typeof LEAD_STATUSES)[number];
@@ -27,6 +41,7 @@ export const LEAD_STATUS_META: Record<
   proposal_sent: { label: "Proposal Sent", tone: "purple" },
   negotiation: { label: "Negotiation", tone: "amber" },
   converted: { label: "Converted", tone: "green" },
+  closed: { label: "Closed", tone: "neutral" },
   lost: { label: "Lost", tone: "red" },
 };
 

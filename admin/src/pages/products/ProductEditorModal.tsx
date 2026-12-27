@@ -1,6 +1,8 @@
 import { useRef, useState, type FormEvent } from "react";
 import { ArrowDown, ArrowUp, Image as ImageIcon, Plus, Trash2, Upload, X } from "lucide-react";
 import {
+  DIVISIONS,
+  DIVISION_META,
   PRODUCT_CATEGORIES,
   PRODUCT_CTA_MODES,
   PRODUCT_MOCKUP_VARIANTS,
@@ -8,6 +10,7 @@ import {
   PRODUCT_PRICING_MODE_LABELS,
   PRODUCT_STATUSES,
   PRODUCT_STATUS_META,
+  type Division,
   type ProductCtaMode,
   type ProductMockupVariant,
   type ProductPricingMode,
@@ -57,6 +60,7 @@ export function ProductEditorModal({
   const [shortDescription, setShortDescription] = useState(initial?.shortDescription ?? "");
   const [overview, setOverview] = useState(initial?.overview ?? "");
   const [category, setCategory] = useState(initial?.category ?? PRODUCT_CATEGORIES[0]);
+  const [division, setDivision] = useState<Division>(initial?.division ?? "ai");
   const [productStatus, setProductStatus] = useState<ProductStatus>(
     initial?.productStatus ?? "coming_soon"
   );
@@ -168,6 +172,7 @@ export function ProductEditorModal({
     const payload = {
       name: name.trim(),
       slug: (slug || slugifyInput(name)).trim(),
+      division,
       tagline: tagline.trim(),
       shortDescription: shortDescription.trim(),
       overview: overview.trim(),
@@ -283,6 +288,17 @@ export function ProductEditorModal({
                 placeholder="e.g. chat"
                 required
               />
+            </Field>
+            <Field label="Division">
+              <select
+                className="select"
+                value={division}
+                onChange={(e) => setDivision(e.target.value as Division)}
+              >
+                {DIVISIONS.map((d) => (
+                  <option key={d} value={d}>{DIVISION_META[d].label}</option>
+                ))}
+              </select>
             </Field>
             <Field label="Category">
               <select

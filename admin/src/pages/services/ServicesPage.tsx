@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Briefcase, Edit3, Plus, Trash2 } from "lucide-react";
-import { SERVICE_CATEGORIES } from "../../../../shared/constants.ts";
+import { DIVISIONS, DIVISION_META, SERVICE_CATEGORIES, type Division } from "../../../../shared/constants.ts";
 import type { ServiceRecord } from "../../../../shared/types/index.ts";
 import { api } from "../../services/api.ts";
 import { useAuth } from "../../hooks/useAuth.tsx";
@@ -84,6 +84,7 @@ export function ServicesPage() {
               <thead>
                 <tr>
                   <th>Service</th>
+                  <th>Division</th>
                   <th>Category</th>
                   <th>Slug</th>
                   <th>Pricing</th>
@@ -97,6 +98,11 @@ export function ServicesPage() {
                     <td>
                       <div style={{ fontWeight: 600 }}>{s.name}</div>
                       <div className="subtle truncate" style={{ maxWidth: 260 }}>{s.tagline || s.description}</div>
+                    </td>
+                    <td>
+                      <Badge tone={DIVISION_META[s.division ?? "parent"].tone}>
+                        {DIVISION_META[s.division ?? "parent"].shortLabel}
+                      </Badge>
                     </td>
                     <td className="muted">{s.category}</td>
                     <td className="mono muted">/{s.slug}</td>
@@ -165,6 +171,7 @@ function ServiceModal({
   const [name, setName] = useState(initial?.name ?? "");
   const [slug, setSlug] = useState(initial?.slug ?? "");
   const [category, setCategory] = useState(initial?.category ?? SERVICE_CATEGORIES[0]);
+  const [division, setDivision] = useState<Division>(initial?.division ?? "parent");
   const [tagline, setTagline] = useState(initial?.tagline ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
   const [featuresText, setFeaturesText] = useState((initial?.features ?? []).join("\n"));
@@ -180,6 +187,7 @@ function ServiceModal({
     const payload = {
       name,
       slug: slug || slugifyInput(name),
+      division,
       category,
       tagline,
       description,
@@ -225,6 +233,11 @@ function ServiceModal({
         </Field>
         <Field label="Slug *">
           <input className="input mono" value={slug} onChange={(e) => setSlug(e.target.value)} required />
+        </Field>
+        <Field label="Division">
+          <select className="select" value={division} onChange={(e) => setDivision(e.target.value as Division)}>
+            {DIVISIONS.map((d) => <option key={d} value={d}>{DIVISION_META[d].label}</option>)}
+          </select>
         </Field>
         <Field label="Category">
           <select className="select" value={category} onChange={(e) => setCategory(e.target.value)}>

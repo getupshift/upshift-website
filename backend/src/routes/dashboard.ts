@@ -1,5 +1,13 @@
 import { Hono } from "hono";
-import { LEAD_STATUS_META, PROJECT_STATUS_META, type LeadStatus, type ProjectStatus } from "../../../shared/constants.js";
+import {
+  DIVISIONS,
+  DIVISION_META,
+  LEAD_STATUS_META,
+  PROJECT_STATUS_META,
+  type Division,
+  type LeadStatus,
+  type ProjectStatus,
+} from "../../../shared/constants.js";
 import { getAdminClient } from "../lib/supabase.js";
 import { fail, ok } from "../lib/http.js";
 import { mapActivityLog, mapLead, mapProject, mapVideoProject } from "../lib/mappers.js";
@@ -37,7 +45,7 @@ dashboardRoutes.get("/", async (c) => {
       videosRes,
       activitiesRes,
     ] = await Promise.all([
-      db.from("leads").select("id, reference_id, full_name, email, phone, company, service_id, required_service, budget_range, description, source, status, assigned_to, follow_up_date, consent_accepted, consent_timestamp, is_demo, created_at, updated_at").order("created_at", { ascending: false }).limit(500),
+      db.from("leads").select("id, reference_id, full_name, email, phone, company, division, service_id, required_service, budget_range, description, metadata, source, status, assigned_to, follow_up_date, consent_accepted, consent_timestamp, is_demo, created_at, updated_at").order("created_at", { ascending: false }).limit(500),
       db.from("projects").select("*").order("deadline", { ascending: true, nullsFirst: false }).limit(500),
       db.from("testimonials").select("id, status"),
       db.from("services").select("id, status"),
@@ -54,7 +62,13 @@ dashboardRoutes.get("/", async (c) => {
 
     const totalLeads = leads.length;
     const newLeads = leads.filter((l) => l.status === "new").length;
+    const qualifiedLeads = leads.filter((l) => l.status === "qualified").length;
     const convertedLeads = leads.filter((l) => l.status === "converted").length;
+    const closedLeads = leads.filter((l) => l.status === "closed").length;
+    const studioLeads = leads.filter((l) => l.division === "studio").length;
+    const automateLeads = leads.filter((l) => l.division === "automate").length;
+    const aiLeads = leads.filter((l) => l.division === "ai").length;
+    const parentLeads = leads.filter((l) => !l.division || l.division === "parent").length;
     const conversionRatePct = totalLeads > 0 ? Math.round((convertedLeads / totalLeads) * 1000) / 10 : 0;
 
     const activeStatuses = new Set(["planning", "not_started", "in_progress", "review"]);
@@ -103,7 +117,13 @@ dashboardRoutes.get("/", async (c) => {
       kpis: {
         totalLeads,
         newLeads,
+        qualifiedLeads,
         convertedLeads,
+        closedLeads,
+        studioLeads,
+        automateLeads,
+        aiLeads,
+        parentLeads,
         conversionRatePct,
         activeProjects,
         completedProjects,
@@ -118,6 +138,18 @@ dashboardRoutes.get("/", async (c) => {
         leadsOverTime: months.map((m) => ({
           label: m.label,
           count: leadsByMonth.get(m.key) ?? 0,
+        })),
+        leadsByDivision: DIVISIONS.map((division: Division) => ({
+          division,
+          label: DIVISION_META[division].label,
+          count:
+            division === "studio"
+              ? studioLeads
+              : division === "automate"
+                ? automateLeads
+                : division === "ai"
+                  ? aiLeads
+                  : parentLeads,
         })),
         leadFunnel: (Object.keys(LEAD_STATUS_META) as LeadStatus[]).map((status) => ({
           status,

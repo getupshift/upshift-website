@@ -2,9 +2,12 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, FolderPlus, Send, Trash2 } from "lucide-react";
 import {
+  DIVISIONS,
+  DIVISION_META,
   LEAD_SOURCE_LABELS,
   LEAD_STATUSES,
   LEAD_STATUS_META,
+  type Division,
   type LeadStatus,
 } from "../../../../shared/constants.ts";
 import type { Lead, LeadActivity, ProfileSummary, Project } from "../../../../shared/types/index.ts";
@@ -113,6 +116,9 @@ export function LeadDetailPage() {
         actions={
           <>
             {lead.isDemo && <Badge tone="amber">DEMO</Badge>}
+            <Badge tone={DIVISION_META[lead.division ?? "parent"].tone}>
+              {DIVISION_META[lead.division ?? "parent"].label}
+            </Badge>
             <Badge tone={LEAD_STATUS_META[lead.status].tone}>{LEAD_STATUS_META[lead.status].label}</Badge>
             {can("projects.write") && lead.status !== "converted" && (
               <button type="button" className="btn btn-primary" disabled={busy} onClick={convertToProject}>
@@ -179,12 +185,41 @@ export function LeadDetailPage() {
                 {lead.description || "No requirements or project description provided."}
               </div>
             </div>
+            {lead.metadata && Object.keys(lead.metadata).length > 0 && (
+              <>
+                <hr className="divider" />
+                <div>
+                  <div className="subtle" style={{ marginBottom: 6, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.04em" }}>
+                    Division-Specific Context
+                  </div>
+                  <div className="form-grid">
+                    {Object.entries(lead.metadata).map(([k, v]) => (
+                      <div key={k}>
+                        <div className="subtle">{k}</div>
+                        <div style={{ fontWeight: 500, wordBreak: "break-word" }}>{String(v)}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
           </div>
 
           {can("leads.write") && (
             <div className="card card-pad stack">
               <h2 className="card-title">Workflow Controls</h2>
               <div className="form-grid">
+                <Field label="Division">
+                  <select
+                    className="select"
+                    value={lead.division ?? "parent"}
+                    onChange={(e) => void updateLead({ division: e.target.value as Division })}
+                  >
+                    {DIVISIONS.map((d) => (
+                      <option key={d} value={d}>{DIVISION_META[d].label}</option>
+                    ))}
+                  </select>
+                </Field>
                 <Field label="Pipeline Status">
                   <select
                     className="select"

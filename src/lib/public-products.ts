@@ -1,4 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
+import { normalizeDivision, type DivisionId } from "@/lib/divisions";
 import {
   fallbackProducts,
   PRODUCT_STATUSES,
@@ -18,6 +19,7 @@ interface RawProductRow {
   id: string;
   name: string;
   slug: string;
+  division?: string | null;
   tagline: string | null;
   short_description: string;
   overview: string | null;
@@ -136,10 +138,19 @@ function mapRawProduct(r: RawProductRow, coverUrlMap: Map<string, string>): Publ
     ? (r.product_status as ProductStatus)
     : "coming_soon";
 
+  const inferredDivision: DivisionId =
+    normalizeDivision(r.division) ??
+    (r.slug === "automate"
+      ? "automate"
+      : r.slug === "insights"
+        ? "parent"
+        : "ai");
+
   return {
     id: r.id,
     name: r.name,
     slug: r.slug,
+    division: inferredDivision,
     tagline: r.tagline ?? "",
     shortDescription: r.short_description,
     overview: r.overview ?? r.short_description,
@@ -187,7 +198,7 @@ export async function getPublicProducts(): Promise<PublicProduct[]> {
   cacheTag("public-products");
 
   const rows = await supabasePublicSelect<RawProductRow>(
-    "products?select=id,name,slug,tagline,short_description,overview,category,product_status,is_featured,sort_order,cover_image_id,mockup_variant,screenshots,demo_video_url,demo_url,problem_statement,solution_statement,features,how_it_works,faqs,pricing_mode,pricing_label,pricing_note,pricing_tiers,primary_cta_label,primary_cta_href,secondary_cta_label,secondary_cta_href,cta_mode,seo_title,seo_description,updated_at&is_published=eq.true&is_archived=eq.false&order=is_featured.desc,sort_order.asc,created_at.desc"
+    "products?select=id,name,slug,division,tagline,short_description,overview,category,product_status,is_featured,sort_order,cover_image_id,mockup_variant,screenshots,demo_video_url,demo_url,problem_statement,solution_statement,features,how_it_works,faqs,pricing_mode,pricing_label,pricing_note,pricing_tiers,primary_cta_label,primary_cta_href,secondary_cta_label,secondary_cta_href,cta_mode,seo_title,seo_description,updated_at&is_published=eq.true&is_archived=eq.false&order=is_featured.desc,sort_order.asc,created_at.desc"
   );
 
   // If network/Supabase call failed (null), return fallback so builds stay resilient.

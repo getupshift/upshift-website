@@ -19,12 +19,14 @@ productsRoutes.get("/", requirePermission("products.read"), async (c) => {
   const includeArchived = c.req.query("includeArchived") === "true";
   const status = c.req.query("status")?.trim() || "";
   const category = c.req.query("category")?.trim() || "";
+  const division = c.req.query("division")?.trim() || "";
   const search = c.req.query("search")?.trim() || "";
 
   let query = db.from("products").select(PRODUCT_SELECT);
   if (!includeArchived) query = query.eq("is_archived", false);
   if (status && status !== "all") query = query.eq("product_status", status);
   if (category && category !== "all") query = query.eq("category", category);
+  if (division && division !== "all") query = query.eq("division", division);
   if (search) {
     const safe = search.replace(/[%,()]/g, "");
     query = query.or(
@@ -72,6 +74,7 @@ productsRoutes.post("/", requirePermission("products.write"), async (c) => {
     .insert({
       name: d.name,
       slug: d.slug,
+      division: d.division,
       tagline: d.tagline,
       short_description: d.shortDescription,
       overview: d.overview,
@@ -126,7 +129,7 @@ productsRoutes.post("/", requirePermission("products.write"), async (c) => {
     ip: getClientIp(c.req.raw.headers),
   });
 
-  await revalidatePublicSite(["public-products"], ["/products", `/products/${data.slug}`, "/sitemap.xml"]);
+  await revalidatePublicSite(["public-products"], ["/", "/ai", "/automate", "/products", `/products/${data.slug}`, "/sitemap.xml"]);
   return ok(c, mapProduct(data as Record<string, unknown>), 201);
 });
 
@@ -155,6 +158,7 @@ productsRoutes.patch("/:id", requirePermission("products.write"), async (c) => {
   const patch: Record<string, unknown> = { updated_by: auth.user.id };
   if (d.name !== undefined) patch.name = d.name;
   if (d.slug !== undefined) patch.slug = d.slug;
+  if (d.division !== undefined) patch.division = d.division;
   if (d.tagline !== undefined) patch.tagline = d.tagline;
   if (d.shortDescription !== undefined) patch.short_description = d.shortDescription;
   if (d.overview !== undefined) patch.overview = d.overview;
@@ -223,7 +227,7 @@ productsRoutes.patch("/:id", requirePermission("products.write"), async (c) => {
   });
 
   const paths = Array.from(
-    new Set(["/products", `/products/${existing.slug}`, `/products/${data.slug}`, "/sitemap.xml"])
+    new Set(["/", "/ai", "/automate", "/products", `/products/${existing.slug}`, `/products/${data.slug}`, "/sitemap.xml"])
   );
   await revalidatePublicSite(["public-products"], paths);
   return ok(c, mapProduct(data as Record<string, unknown>));

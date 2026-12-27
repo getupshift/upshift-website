@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import crypto from "node:crypto";
 import { webhookContactPayloadSchema } from "../../../shared/schemas/index.js";
+import { DIVISION_META, type Division } from "../../../shared/constants.js";
 import { env } from "../config/env.js";
 import { getAdminClient } from "../lib/supabase.js";
 import { ensureConfigured, fail, ok, zodFieldErrors } from "../lib/http.js";
@@ -10,9 +11,48 @@ import { logActivity, notifyRoles } from "../lib/audit.js";
 
 export const webhookRoutes = new Hono();
 
+function inferDivision(serviceText: string): Division {
+  const s = serviceText.toLowerCase();
+  if (
+    s.includes("voice") ||
+    s.includes("whatsapp") ||
+    s.includes("reception") ||
+    s.includes("appointment") ||
+    s.includes("ai customer support") ||
+    s.includes("ai agent") ||
+    s.includes("upshift chat")
+  ) {
+    return "ai";
+  }
+  if (
+    s.includes("automation") ||
+    s.includes("chatbot") ||
+    s.includes("workflow") ||
+    s.includes("crm") ||
+    s.includes("enquiry") ||
+    s.includes("lead") ||
+    s.includes("erp")
+  ) {
+    return "automate";
+  }
+  if (
+    s.includes("website") ||
+    s.includes("landing page") ||
+    s.includes("ui/ux") ||
+    s.includes("redesign") ||
+    s.includes("brand") ||
+    s.includes("graphic") ||
+    s.includes("web dev") ||
+    s.includes("e-commerce")
+  ) {
+    return "studio";
+  }
+  return "parent";
+}
+
 /**
- * Accepts validated payloads directly from the UNTOUCHED public site's
- * existing `/api/contact` route when CONTACT_WEBHOOK_URL points here.
+ * Accepts validated payloads directly from the public site's `/api/contact` route
+ * (parent, Studio, Automate, AI, and homepage consultation card).
  */
 webhookRoutes.post("/contact", async (c) => {
   const unconf = ensureConfigured(c);
@@ -50,14 +90,21 @@ webhookRoutes.post("/contact", async (c) => {
   const referenceId =
     payload.referenceId || `UP-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
 
+  const resolvedDivision: Division =
+    payload.division ??
+    inferDivision(payload.type === "consultation" ? payload.needs.join(", ") : payload.service);
+  const divisionLabel = DIVISION_META[resolvedDivision]?.label ?? "UPSHIFT";
+
   const insertData: Record<string, unknown> =
     payload.type === "consultation"
       ? {
           reference_id: referenceId,
           full_name: payload.name,
           phone: payload.phone,
+          division: resolvedDivision,
           required_service: payload.needs.join(", "),
           description: `Free consultation requested via homepage card. Needs: ${payload.needs.join(", ")}.`,
+          metadata: payload.sourcePage ? { sourcePage: payload.sourcePage } : {},
           source: "consultation_card",
           status: "new",
           consent_accepted: true,
@@ -69,9 +116,18 @@ webhookRoutes.post("/contact", async (c) => {
           company: payload.businessName,
           email: payload.email.toLowerCase(),
           phone: payload.phone || null,
+          division: resolvedDivision,
           required_service: payload.service,
           budget_range: payload.budget || null,
           description: payload.description,
+          metadata: {
+            ...(payload.timeline ? { timeline: payload.timeline } : {}),
+            ...(payload.existingTools ? { existingTools: payload.existingTools } : {}),
+            ...(payload.businessProblem ? { businessProblem: payload.businessProblem } : {}),
+            ...(payload.expectedUsage ? { expectedUsage: payload.expectedUsage } : {}),
+            ...(payload.additionalInfo ? { additionalInfo: payload.additionalInfo } : {}),
+            ...(payload.sourcePage ? { sourcePage: payload.sourcePage } : {}),
+          },
           source: "website_contact",
           status: "new",
           consent_accepted: payload.consentAccepted ?? true,
@@ -81,7 +137,7 @@ webhookRoutes.post("/contact", async (c) => {
   const { data: lead, error } = await db
     .from("leads")
     .insert(insertData)
-    .select("id, reference_id, full_name, required_service")
+    .select("id, reference_id, full_name, division, required_service")
     .single();
 
   if (error || !lead) {
@@ -92,7 +148,7 @@ webhookRoutes.post("/contact", async (c) => {
     lead_id: lead.id,
     actor_id: null,
     activity_type: "created",
-    summary: `Lead received via ${payload.type === "consultation" ? "Homepage Consultation Card" : "Website Contact Form"} (${referenceId}).`,
+    summary: `Lead received via ${divisionLabel} (${payload.type === "consultation" ? "Consultation Card" : "Inquiry Form"}, ${referenceId}).`,
   });
 
   await logActivity({
@@ -100,17 +156,17 @@ webhookRoutes.post("/contact", async (c) => {
     action: "lead.received",
     entityType: "lead",
     entityId: lead.id,
-    summary: `New public lead: ${lead.full_name} — ${lead.required_service}.`,
+    summary: `New ${divisionLabel} lead: ${lead.full_name} — ${lead.required_service}.`,
     ip,
   });
 
   await notifyRoles({
     roleSlugs: ["super_admin", "admin"],
     type: "lead_new",
-    title: `New lead: ${lead.full_name}`,
+    title: `New ${DIVISION_META[resolvedDivision].shortLabel} lead: ${lead.full_name}`,
     body: `${lead.required_service} (${referenceId})`,
     link: `/leads/${lead.id}`,
   });
 
-  return ok(c, { leadId: lead.id, referenceId }, 201);
+  return ok(c, { leadId: lead.id, referenceId, division: resolvedDivision }, 201);
 });

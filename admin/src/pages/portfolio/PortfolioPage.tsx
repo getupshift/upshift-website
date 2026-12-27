@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Edit3, ExternalLink, Image as ImageIcon, Layers, Plus, Star, Trash2, Upload, X } from "lucide-react";
+import { DIVISIONS, DIVISION_META, type Division } from "../../../../shared/constants.ts";
 import type { MediaAsset, PortfolioItem } from "../../../../shared/types/index.ts";
 import { api } from "../../services/api.ts";
 import { useAuth } from "../../hooks/useAuth.tsx";
@@ -119,9 +120,12 @@ export function PortfolioPage() {
                   ) : (
                     <ImageIcon size={28} color="var(--text-tertiary)" />
                   )}
-                  <div style={{ position: "absolute", top: 10, left: 10, display: "flex", gap: 6 }}>
+                  <div style={{ position: "absolute", top: 10, left: 10, display: "flex", gap: 6, flexWrap: "wrap" }}>
                     <Badge tone={item.status === "published" ? "green" : "neutral"}>
                       {item.status === "published" ? "Live" : "Draft"}
+                    </Badge>
+                    <Badge tone={DIVISION_META[item.division ?? "studio"].tone}>
+                      {DIVISION_META[item.division ?? "studio"].shortLabel}
                     </Badge>
                     {item.isConceptStudy && <Badge tone="amber">Concept Study</Badge>}
                   </div>
@@ -218,6 +222,7 @@ function PortfolioModal({
   const [slug, setSlug] = useState(initial?.slug ?? "");
   const [clientName, setClientName] = useState(initial?.clientName ?? "");
   const [category, setCategory] = useState(initial?.category ?? "Websites");
+  const [division, setDivision] = useState<Division>(initial?.division ?? "studio");
   const [isConceptStudy, setIsConceptStudy] = useState(initial?.isConceptStudy ?? false);
   const [isFeatured, setIsFeatured] = useState(initial?.isFeatured ?? true);
   const [status, setStatus] = useState<"draft" | "published">(
@@ -262,6 +267,7 @@ function PortfolioModal({
     const payload = {
       title,
       slug: slug || slugifyInput(title),
+      division,
       clientName,
       category,
       isConceptStudy,
@@ -347,6 +353,11 @@ function PortfolioModal({
         </Field>
         <Field label="Client / Industry">
           <input className="input" value={clientName} onChange={(e) => setClientName(e.target.value)} placeholder="e.g. Acme Retail" />
+        </Field>
+        <Field label="Division">
+          <select className="select" value={division} onChange={(e) => setDivision(e.target.value as Division)}>
+            {DIVISIONS.map((d) => <option key={d} value={d}>{DIVISION_META[d].label}</option>)}
+          </select>
         </Field>
         <Field label="Category">
           <select className="select" value={category} onChange={(e) => setCategory(e.target.value)}>

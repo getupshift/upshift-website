@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import crypto from "node:crypto";
 import { createLeadSchema, leadNoteSchema, updateLeadSchema } from "../../../shared/schemas/index.js";
-import { LEAD_STATUS_META, type LeadStatus } from "../../../shared/constants.js";
+import { DIVISION_META, LEAD_STATUS_META, type Division, type LeadStatus } from "../../../shared/constants.js";
 import { getAdminClient } from "../lib/supabase.js";
 import { buildMeta, fail, ok, parsePagination, zodFieldErrors } from "../lib/http.js";
 import { csvCell, getClientIp } from "../lib/security.js";
@@ -14,23 +14,33 @@ export const leadsRoutes = new Hono();
 leadsRoutes.use("*", requireAuth);
 
 const LEAD_SELECT =
-  "id, reference_id, full_name, email, phone, company, service_id, required_service, budget_range, description, source, status, assigned_to, follow_up_date, consent_accepted, consent_timestamp, is_demo, created_at, updated_at, assignee:profiles!leads_assigned_to_fkey(id, full_name, email)";
+  "id, reference_id, full_name, email, phone, company, division, service_id, required_service, budget_range, description, metadata, source, status, assigned_to, follow_up_date, consent_accepted, consent_timestamp, is_demo, created_at, updated_at, assignee:profiles!leads_assigned_to_fkey(id, full_name, email)";
 
 leadsRoutes.get("/", requirePermission("leads.read"), async (c) => {
   const db = getAdminClient();
   const { page, pageSize, from, to } = parsePagination(c);
   const search = c.req.query("search")?.trim() || "";
   const status = c.req.query("status")?.trim() || "";
+  const division = c.req.query("division")?.trim() || "";
   const service = c.req.query("service")?.trim() || "";
+  const dateFrom = c.req.query("dateFrom")?.trim() || "";
+  const dateTo = c.req.query("dateTo")?.trim() || "";
   const sort = c.req.query("sort")?.trim() || "created_at";
   const dir = c.req.query("dir") === "asc";
 
-  const allowedSort = new Set(["created_at", "updated_at", "full_name", "status", "follow_up_date"]);
+  const allowedSort = new Set(["created_at", "updated_at", "full_name", "status", "division", "follow_up_date"]);
   const sortCol = allowedSort.has(sort) ? sort : "created_at";
 
   let query = db.from("leads").select(LEAD_SELECT, { count: "exact" });
   if (status && status !== "all") query = query.eq("status", status);
+  if (division && division !== "all") query = query.eq("division", division);
   if (service && service !== "all") query = query.ilike("required_service", `%${service}%`);
+  if (dateFrom && /^\d{4}-\d{2}-\d{2}$/.test(dateFrom)) {
+    query = query.gte("created_at", `${dateFrom}T00:00:00.000Z`);
+  }
+  if (dateTo && /^\d{4}-\d{2}-\d{2}$/.test(dateTo)) {
+    query = query.lte("created_at", `${dateTo}T23:59:59.999Z`);
+  }
   if (search) {
     const safe = search.replace(/[%,()]/g, "");
     query = query.or(
@@ -57,8 +67,10 @@ leadsRoutes.get("/", requirePermission("leads.read"), async (c) => {
 leadsRoutes.get("/export", requirePermission("leads.export"), async (c) => {
   const db = getAdminClient();
   const status = c.req.query("status")?.trim() || "";
+  const division = c.req.query("division")?.trim() || "";
   let query = db.from("leads").select(LEAD_SELECT).order("created_at", { ascending: false }).limit(5000);
   if (status && status !== "all") query = query.eq("status", status);
+  if (division && division !== "all") query = query.eq("division", division);
 
   const { data, error } = await query;
   if (error) return fail(c, 500, "DB_ERROR", "Failed to export leads.");
@@ -69,6 +81,7 @@ leadsRoutes.get("/export", requirePermission("leads.export"), async (c) => {
     "Email",
     "Phone",
     "Company",
+    "Division",
     "Required Service",
     "Budget Range",
     "Source",
@@ -86,6 +99,7 @@ leadsRoutes.get("/export", requirePermission("leads.export"), async (c) => {
       lead.email ?? "",
       lead.phone ?? "",
       lead.company ?? "",
+      DIVISION_META[lead.division as Division]?.label ?? lead.division,
       lead.requiredService,
       lead.budgetRange ?? "",
       lead.source,
@@ -160,10 +174,12 @@ leadsRoutes.post("/", requirePermission("leads.write"), async (c) => {
       email: d.email ? d.email.toLowerCase() : null,
       phone: d.phone || null,
       company: d.company || null,
+      division: d.division,
       service_id: d.serviceId ?? null,
       required_service: d.requiredService,
       budget_range: d.budgetRange || null,
       description: d.description || null,
+      metadata: d.metadata ?? {},
       source: d.source,
       status: d.status,
       assigned_to: d.assignedTo ?? null,
@@ -216,10 +232,12 @@ leadsRoutes.patch("/:id", requirePermission("leads.write"), async (c) => {
   if (d.email !== undefined) patch.email = d.email ? d.email.toLowerCase() : null;
   if (d.phone !== undefined) patch.phone = d.phone || null;
   if (d.company !== undefined) patch.company = d.company || null;
+  if (d.division !== undefined) patch.division = d.division;
   if (d.serviceId !== undefined) patch.service_id = d.serviceId;
   if (d.requiredService !== undefined) patch.required_service = d.requiredService;
   if (d.budgetRange !== undefined) patch.budget_range = d.budgetRange || null;
   if (d.description !== undefined) patch.description = d.description || null;
+  if (d.metadata !== undefined) patch.metadata = d.metadata;
   if (d.source !== undefined) patch.source = d.source;
   if (d.status !== undefined) patch.status = d.status;
   if (d.assignedTo !== undefined) patch.assigned_to = d.assignedTo;

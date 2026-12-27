@@ -3,6 +3,7 @@ import {
   CMS_SECTION_KEYS,
   DELIVERABLE_STATUSES,
   DEMO_REQUEST_STATUSES,
+  DIVISIONS,
   LEAD_SOURCES,
   LEAD_STATUSES,
   MEDIA_ASSET_TYPES,
@@ -91,10 +92,12 @@ export const createLeadSchema = z.object({
   email: z.string().trim().email("Enter a valid email.").max(180).optional().or(z.literal("")),
   phone: z.string().trim().max(32).optional().or(z.literal("")),
   company: z.string().trim().max(160).optional().or(z.literal("")),
+  division: z.enum(DIVISIONS).default("parent"),
   serviceId: z.string().uuid().nullable().optional(),
   requiredService: z.string().trim().min(2, "Select a required service.").max(160),
   budgetRange: z.string().trim().max(120).optional().or(z.literal("")),
   description: z.string().trim().max(4000).optional().or(z.literal("")),
+  metadata: z.record(z.string(), z.unknown()).optional(),
   source: z.enum(LEAD_SOURCES).default("manual"),
   status: z.enum(LEAD_STATUSES).default("new"),
   assignedTo: z.string().uuid().nullable().optional(),
@@ -102,26 +105,37 @@ export const createLeadSchema = z.object({
   consentAccepted: z.boolean().optional(),
 });
 
-export const updateLeadSchema = createLeadSchema.partial();
+// Pure partial with NO .default() so PATCH never overwrites omitted division/status/source
+export const updateLeadSchema = createLeadSchema
+  .omit({ division: true, source: true, status: true })
+  .extend({
+    division: z.enum(DIVISIONS).optional(),
+    source: z.enum(LEAD_SOURCES).optional(),
+    status: z.enum(LEAD_STATUSES).optional(),
+  })
+  .partial();
 
 export const leadNoteSchema = z.object({
   body: z.string().trim().min(1, "Note cannot be empty.").max(3000),
 });
 
-// Public / Webhook Lead Ingest (compatible with existing /api/contact payloads)
+// Public / Webhook Lead Ingest (compatible with existing /api/contact payloads + division metadata)
 export const webhookContactPayloadSchema = z.union([
   z.object({
     referenceId: z.string().trim().max(32).optional(),
     submittedAt: z.string().optional(),
     type: z.literal("consultation"),
+    division: z.enum(DIVISIONS).optional(),
     name: z.string().trim().min(2).max(140),
     phone: z.string().trim().min(7).max(32),
     needs: z.array(z.string().trim().min(1)).min(1).max(12),
+    sourcePage: z.string().trim().max(240).optional(),
   }),
   z.object({
     referenceId: z.string().trim().max(32).optional(),
     submittedAt: z.string().optional(),
     type: z.literal("contact").optional(),
+    division: z.enum(DIVISIONS).optional(),
     name: z.string().trim().min(2).max(140),
     businessName: z.string().trim().min(1).max(160),
     email: z.string().trim().email().max(180),
@@ -129,6 +143,12 @@ export const webhookContactPayloadSchema = z.union([
     service: z.string().trim().min(2).max(160),
     budget: z.string().trim().max(120).nullable().optional(),
     description: z.string().trim().min(5).max(4000),
+    timeline: z.string().trim().max(120).nullable().optional(),
+    existingTools: z.string().trim().max(400).nullable().optional(),
+    businessProblem: z.string().trim().max(2000).nullable().optional(),
+    expectedUsage: z.string().trim().max(300).nullable().optional(),
+    additionalInfo: z.string().trim().max(2000).nullable().optional(),
+    sourcePage: z.string().trim().max(240).nullable().optional(),
     consentAccepted: z.boolean().optional(),
   }),
 ]);
@@ -177,30 +197,40 @@ export const convertProjectToPortfolioSchema = z.object({
 });
 
 // ─── Services ───
-export const serviceSchema = z.object({
+const serviceFieldsSchema = z.object({
   name: z.string().trim().min(2).max(140),
   slug: slugSchema,
+  division: z.enum(DIVISIONS),
   category: z.string().trim().min(2).max(80),
   tagline: z.string().trim().max(240).optional().or(z.literal("")),
   description: z.string().trim().min(10).max(4000),
   featuredImageId: z.string().uuid().nullable().optional(),
-  features: z.array(z.string().trim().min(1).max(240)).max(30).default([]),
-  benefits: z.array(z.string().trim().min(1).max(240)).max(30).default([]),
+  features: z.array(z.string().trim().min(1).max(240)).max(30),
+  benefits: z.array(z.string().trim().min(1).max(240)).max(30),
   pricingInfo: z.string().trim().max(600).optional().or(z.literal("")),
   seoTitle: z.string().trim().max(120).optional().or(z.literal("")),
   seoDescription: z.string().trim().max(260).optional().or(z.literal("")),
-  status: z.enum(PUBLISH_STATUSES).default("draft"),
-  sortOrder: z.number().int().min(0).max(999).default(0),
+  status: z.enum(PUBLISH_STATUSES),
+  sortOrder: z.number().int().min(0).max(999),
 });
 
-export const updateServiceSchema = serviceSchema.partial();
+export const serviceSchema = serviceFieldsSchema.extend({
+  division: serviceFieldsSchema.shape.division.default("parent"),
+  features: serviceFieldsSchema.shape.features.default([]),
+  benefits: serviceFieldsSchema.shape.benefits.default([]),
+  status: serviceFieldsSchema.shape.status.default("draft"),
+  sortOrder: serviceFieldsSchema.shape.sortOrder.default(0),
+});
+
+export const updateServiceSchema = serviceFieldsSchema.partial();
 
 // ─── Portfolio ───
-export const portfolioSchema = z.object({
+const portfolioFieldsSchema = z.object({
   title: z.string().trim().min(2).max(180),
   slug: slugSchema,
+  division: z.enum(DIVISIONS),
   clientName: z.string().trim().max(160).optional().or(z.literal("")),
-  isConceptStudy: z.boolean().default(false),
+  isConceptStudy: z.boolean(),
   category: z.string().trim().min(2).max(100),
   description: z.string().trim().min(10).max(4000),
   caseStudyContent: z
@@ -210,19 +240,30 @@ export const portfolioSchema = z.object({
       architecture: z.array(z.string().max(400)).max(20).optional(),
       deliverables: z.array(z.string().max(240)).max(20).optional(),
       disclaimer: z.string().max(600).optional(),
-    })
-    .default({}),
-  servicesProvided: z.array(z.string().trim().min(1).max(120)).max(20).default([]),
-  results: z.array(z.string().trim().min(1).max(240)).max(15).default([]),
-  imageIds: z.array(z.string().uuid()).max(20).default([]),
+    }),
+  servicesProvided: z.array(z.string().trim().min(1).max(120)).max(20),
+  results: z.array(z.string().trim().min(1).max(240)).max(15),
+  imageIds: z.array(z.string().uuid()).max(20),
   videoAssetId: z.string().uuid().nullable().optional(),
   sourceProjectId: z.string().uuid().nullable().optional(),
-  isFeatured: z.boolean().default(false),
-  status: z.enum(PUBLISH_STATUSES).default("draft"),
-  sortOrder: z.number().int().min(0).max(999).default(0),
+  isFeatured: z.boolean(),
+  status: z.enum(PUBLISH_STATUSES),
+  sortOrder: z.number().int().min(0).max(999),
 });
 
-export const updatePortfolioSchema = portfolioSchema.partial();
+export const portfolioSchema = portfolioFieldsSchema.extend({
+  division: portfolioFieldsSchema.shape.division.default("studio"),
+  isConceptStudy: portfolioFieldsSchema.shape.isConceptStudy.default(false),
+  caseStudyContent: portfolioFieldsSchema.shape.caseStudyContent.default({}),
+  servicesProvided: portfolioFieldsSchema.shape.servicesProvided.default([]),
+  results: portfolioFieldsSchema.shape.results.default([]),
+  imageIds: portfolioFieldsSchema.shape.imageIds.default([]),
+  isFeatured: portfolioFieldsSchema.shape.isFeatured.default(false),
+  status: portfolioFieldsSchema.shape.status.default("draft"),
+  sortOrder: portfolioFieldsSchema.shape.sortOrder.default(0),
+});
+
+export const updatePortfolioSchema = portfolioFieldsSchema.partial();
 
 // ─── Testimonials ───
 export const testimonialSchema = z.object({
@@ -369,6 +410,7 @@ export const productPricingTierSchema = z.object({
 const productFieldsSchema = z.object({
   name: z.string().trim().min(2, "Product name is required.").max(120),
   slug: slugSchema,
+  division: z.enum(DIVISIONS),
   tagline: z.string().trim().max(240),
   shortDescription: z.string().trim().min(10, "Short description must be at least 10 characters.").max(500),
   overview: z.string().trim().max(5000),
@@ -402,6 +444,7 @@ const productFieldsSchema = z.object({
 });
 
 export const productSchema = productFieldsSchema.extend({
+  division: productFieldsSchema.shape.division.default("ai"),
   tagline: productFieldsSchema.shape.tagline.default(""),
   overview: productFieldsSchema.shape.overview.default(""),
   category: productFieldsSchema.shape.category.default("AI Assistants"),

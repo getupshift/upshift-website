@@ -2,6 +2,7 @@ import type {
   CmsSectionKey,
   DeliverableStatus,
   DemoRequestStatus,
+  Division,
   LeadSource,
   LeadStatus,
   MediaAssetType,
@@ -85,10 +86,12 @@ export interface Lead {
   email: string | null;
   phone: string | null;
   company: string | null;
+  division: Division;
   serviceId: string | null;
   requiredService: string;
   budgetRange: string | null;
   description: string | null;
+  metadata?: Record<string, unknown>;
   source: LeadSource;
   status: LeadStatus;
   assignedTo: string | null;
@@ -190,6 +193,7 @@ export interface ServiceRecord {
   id: string;
   name: string;
   slug: string;
+  division: Division;
   category: string;
   tagline: string | null;
   description: string;
@@ -210,6 +214,7 @@ export interface PortfolioItem {
   id: string;
   title: string;
   slug: string;
+  division: Division;
   clientName: string | null;
   isConceptStudy: boolean;
   category: string;
@@ -408,7 +413,13 @@ export interface DashboardAnalytics {
   kpis: {
     totalLeads: number;
     newLeads: number;
+    qualifiedLeads: number;
     convertedLeads: number;
+    closedLeads: number;
+    studioLeads: number;
+    automateLeads: number;
+    aiLeads: number;
+    parentLeads: number;
     conversionRatePct: number;
     activeProjects: number;
     completedProjects: number;
@@ -421,6 +432,7 @@ export interface DashboardAnalytics {
   };
   charts: {
     leadsOverTime: Array<{ label: string; count: number }>;
+    leadsByDivision: Array<{ division: Division; label: string; count: number }>;
     leadFunnel: Array<{ status: LeadStatus; label: string; count: number }>;
     projectStatusDistribution: Array<{ status: ProjectStatus; label: string; count: number }>;
     monthlyProjectActivity: Array<{ label: string; created: number; completed: number }>;
@@ -472,6 +484,7 @@ export interface ProductRecord {
   id: string;
   name: string;
   slug: string;
+  division: Division;
   tagline: string;
   shortDescription: string;
   overview: string;

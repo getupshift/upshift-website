@@ -1,44 +1,46 @@
-import { HeroSection } from "@/components/sections/HeroSection";
+import { ParentHeroSection } from "@/components/home/ParentHeroSection";
 import { CinematicScrollSection } from "@/components/sections/CinematicScrollSection";
+import { EcosystemGatewaySection } from "@/components/home/EcosystemGatewaySection";
 import { ValuePropSection } from "@/components/sections/ValuePropSection";
-import { ServicesSection } from "@/components/sections/ServicesSection";
+import { DivisionShowcaseSection } from "@/components/home/DivisionShowcaseSection";
+import { SelectedWorkSection } from "@/components/sections/SelectedWorkSection";
+import { FeaturedProductsBand } from "@/components/home/FeaturedProductsBand";
 import { WhyChooseUsSection } from "@/components/sections/WhyChooseUsSection";
 import { ProcessSection } from "@/components/sections/ProcessSection";
-import { SelectedWorkSection } from "@/components/sections/SelectedWorkSection";
-import { TechEcosystemSection } from "@/components/sections/TechEcosystemSection";
 import { TestimonialsSection } from "@/components/sections/TestimonialsSection";
-import { FaqSection } from "@/components/sections/FaqSection";
+import { LatestInsightsBand } from "@/components/home/LatestInsightsBand";
 import { FinalCtaSection } from "@/components/sections/FinalCtaSection";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
   getPublicFaqs,
-  getPublicServices,
   getPublicTestimonials,
   getPublicWorkProjects,
 } from "@/lib/public-db";
+import { getPublicProducts } from "@/lib/public-products";
 import { buildMetadata } from "@/lib/metadata";
 
 export const metadata = buildMetadata({
-  title: "UPSHIFT — Move Business Forward",
+  title: "UPSHIFT — One Vision. Three Ways to Move Business Forward",
   description:
-    "Next-generation digital growth and technology agency delivering high-performance web development, SEO, GEO & AEO, branding, AI automation, CRM, and custom ERP systems.",
+    "UPSHIFT brings together three specialized divisions under one parent brand: UPSHIFT Studio (digital experiences), UPSHIFT Automate (workflow automation), and UPSHIFT AI (intelligent customer communication).",
   path: "/",
   keywords: [
-    "digital growth agency",
-    "web development agency",
-    "SEO GEO AEO",
-    "AI automation",
-    "custom CRM development",
-    "ERP custom software",
-    "brand identity design",
+    "UPSHIFT",
+    "UPSHIFT Studio",
+    "UPSHIFT Automate",
+    "UPSHIFT AI",
+    "website development",
+    "workflow automation",
+    "AI assistants",
+    "digital business ecosystem",
   ],
 });
 
 export default async function HomePage() {
-  const [projects, testimonials, services, faqItems] = await Promise.all([
+  const [projects, testimonials, products, faqItems] = await Promise.all([
     getPublicWorkProjects(),
     getPublicTestimonials(),
-    getPublicServices(),
+    getPublicProducts(),
     getPublicFaqs(),
   ]);
 
@@ -58,16 +60,17 @@ export default async function HomePage() {
   return (
     <>
       <JsonLd data={faqJsonLd} />
-      <HeroSection />
+      <ParentHeroSection />
       <CinematicScrollSection />
+      <EcosystemGatewaySection />
       <ValuePropSection />
-      <ServicesSection services={services} />
+      <DivisionShowcaseSection />
+      <SelectedWorkSection projects={projects} />
+      <FeaturedProductsBand products={products} />
       <WhyChooseUsSection />
       <ProcessSection />
-      <SelectedWorkSection projects={projects} />
-      <TechEcosystemSection />
       <TestimonialsSection testimonials={testimonials} />
-      <FaqSection items={faqItems} />
+      <LatestInsightsBand />
       <FinalCtaSection />
     </>
   );

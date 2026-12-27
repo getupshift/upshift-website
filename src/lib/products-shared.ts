@@ -1,3 +1,5 @@
+import type { DivisionId } from "@/lib/divisions";
+
 export const PRODUCT_STATUSES = [
   "live",
   "beta",
@@ -113,6 +115,7 @@ export interface PublicProduct {
   id: string;
   name: string;
   slug: string;
+  division: DivisionId;
   tagline: string;
   shortDescription: string;
   overview: string;
@@ -153,6 +156,7 @@ export const fallbackProducts: PublicProduct[] = [
     id: "fallback-chat",
     name: "UPSHIFT Chat",
     slug: "chat",
+    division: "ai",
     tagline: "AI-powered customer communication assistant.",
     shortDescription:
       "AI-powered customer communication assistant designed to answer routine questions, qualify inquiries, and hand conversations off to your team with full context.",
@@ -208,6 +212,7 @@ export const fallbackProducts: PublicProduct[] = [
     id: "fallback-reception",
     name: "UPSHIFT Reception",
     slug: "reception",
+    division: "ai",
     tagline: "AI virtual receptionist and appointment assistant.",
     shortDescription:
       "AI virtual receptionist and appointment assistant built to answer inquiries, manage booking requests, and keep calendars organized around the clock.",
@@ -263,6 +268,7 @@ export const fallbackProducts: PublicProduct[] = [
     id: "fallback-automate",
     name: "UPSHIFT Automate",
     slug: "automate",
+    division: "automate",
     tagline: "Business workflow automation platform.",
     shortDescription:
       "Business workflow automation platform designed to connect forms, CRMs, approvals, notifications, and repetitive internal handoffs without fragile scripts.",
@@ -318,6 +324,7 @@ export const fallbackProducts: PublicProduct[] = [
     id: "fallback-insights",
     name: "UPSHIFT Insights",
     slug: "insights",
+    division: "parent",
     tagline: "Business analytics and reporting platform.",
     shortDescription:
       "Business analytics and reporting platform built to unify scattered operational metrics into clean dashboards, funnel views, and scheduled executive digests.",

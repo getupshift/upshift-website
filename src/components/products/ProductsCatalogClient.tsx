@@ -12,6 +12,7 @@ import {
   type PublicProduct,
 } from "@/lib/products-shared";
 import { getProductPresentation } from "@/lib/product-presentation";
+import { ALL_DIVISION_LABELS } from "@/lib/divisions";
 import { ProductStatusBadge } from "@/components/products/ProductStatusBadge";
 import { ProductMockup } from "@/components/products/ProductMockup";
 import { ProductFeatureIcon } from "@/components/products/ProductIcon";
@@ -97,7 +98,7 @@ export function ProductsCatalogClient({ products }: { products: PublicProduct[] 
                       {leadTheme.simpleLabel}
                     </span>
                     <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-slate-400">
-                      {leadProduct.category}
+                      {ALL_DIVISION_LABELS[leadProduct.division]} · {leadProduct.category}
                     </span>
                   </div>
                   <ProductStatusBadge status={leadProduct.productStatus} showTooltip />
@@ -247,15 +248,20 @@ export function ProductsCatalogClient({ products }: { products: PublicProduct[] 
 
                     <div className="flex flex-1 flex-col p-6">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span
-                          className={cn(
-                            "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium",
-                            theme.tintClass
-                          )}
-                        >
-                          <span className={cn("h-1.5 w-1.5 rounded-full", theme.accentDotClass)} />
-                          {theme.simpleLabel}
-                        </span>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span
+                            className={cn(
+                              "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium",
+                              theme.tintClass
+                            )}
+                          >
+                            <span className={cn("h-1.5 w-1.5 rounded-full", theme.accentDotClass)} />
+                            {theme.simpleLabel}
+                          </span>
+                          <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-slate-400">
+                            {ALL_DIVISION_LABELS[product.division]}
+                          </span>
+                        </div>
                         <ProductStatusBadge status={product.productStatus} showTooltip />
                       </div>
 
@@ -435,15 +441,20 @@ export function ProductsCatalogClient({ products }: { products: PublicProduct[] 
 
                     <div className="flex flex-1 flex-col p-6 sm:p-7">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span
-                          className={cn(
-                            "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium",
-                            theme.tintClass
-                          )}
-                        >
-                          <span className={cn("h-1.5 w-1.5 rounded-full", theme.accentDotClass)} />
-                          {theme.simpleLabel}
-                        </span>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span
+                            className={cn(
+                              "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium",
+                              theme.tintClass
+                            )}
+                          >
+                            <span className={cn("h-1.5 w-1.5 rounded-full", theme.accentDotClass)} />
+                            {theme.simpleLabel}
+                          </span>
+                          <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-slate-400">
+                            {ALL_DIVISION_LABELS[product.division]}
+                          </span>
+                        </div>
                         <ProductStatusBadge status={product.productStatus} showTooltip />
                       </div>
 

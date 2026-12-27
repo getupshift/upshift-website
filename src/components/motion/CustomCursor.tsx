@@ -3,6 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { motion, useMotionValue, useSpring } from "framer-motion";
+import { isLightRoute } from "@/lib/divisions";
 
 function subscribePointer(callback: () => void) {
   const mq1 = window.matchMedia("(pointer: fine)");
@@ -27,7 +28,7 @@ function getPointerEnabled(): boolean {
  */
 export function CustomCursor() {
   const pathname = usePathname();
-  const isLightPage = pathname.startsWith("/products");
+  const isLightPage = isLightRoute(pathname);
   const enabled = useSyncExternalStore(
     subscribePointer,
     getPointerEnabled,

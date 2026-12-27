@@ -11,11 +11,14 @@ import {
 } from "lucide-react";
 import {
   BUDGET_OPTION_DEFAULTS,
+  DIVISIONS,
+  DIVISION_META,
   LEAD_SOURCES,
   LEAD_SOURCE_LABELS,
   LEAD_STATUSES,
   LEAD_STATUS_META,
   SERVICE_OPTION_DEFAULTS,
+  type Division,
   type LeadSource,
   type LeadStatus,
 } from "../../../../shared/constants.ts";
@@ -45,8 +48,11 @@ export function LeadsPage() {
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
+  const [divisionFilter, setDivisionFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [serviceFilter, setServiceFilter] = useState("all");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
   const [sort, setSort] = useState("created_at");
   const [dir, setDir] = useState<"desc" | "asc">("desc");
   const [createOpen, setCreateOpen] = useState(false);
@@ -63,8 +69,11 @@ export function LeadsPage() {
         dir,
       });
       if (search.trim()) qs.set("search", search.trim());
+      if (divisionFilter !== "all") qs.set("division", divisionFilter);
       if (statusFilter !== "all") qs.set("status", statusFilter);
       if (serviceFilter !== "all") qs.set("service", serviceFilter);
+      if (dateFrom) qs.set("dateFrom", dateFrom);
+      if (dateTo) qs.set("dateTo", dateTo);
       const res = await api.get<Lead[]>(`/leads?${qs}`);
       setLeads(res.data);
       setMeta(res.meta);
@@ -73,7 +82,7 @@ export function LeadsPage() {
     } finally {
       setLoading(false);
     }
-  }, [page, search, statusFilter, serviceFilter, sort, dir, view, notify]);
+  }, [page, search, divisionFilter, statusFilter, serviceFilter, dateFrom, dateTo, sort, dir, view, notify]);
 
   useEffect(() => {
     const t = window.setTimeout(() => void load(), 180);
@@ -111,8 +120,11 @@ export function LeadsPage() {
 
   const handleExport = async () => {
     try {
-      const qs = statusFilter !== "all" ? `?status=${encodeURIComponent(statusFilter)}` : "";
-      await downloadProtectedFile(`/leads/export${qs}`, `upshift-leads-${new Date().toISOString().slice(0, 10)}.csv`);
+      const qs = new URLSearchParams();
+      if (statusFilter !== "all") qs.set("status", statusFilter);
+      if (divisionFilter !== "all") qs.set("division", divisionFilter);
+      const suffix = qs.toString() ? `?${qs}` : "";
+      await downloadProtectedFile(`/leads/export${suffix}`, `upshift-leads-${new Date().toISOString().slice(0, 10)}.csv`);
       notify("CSV export downloaded.", "success");
     } catch (err) {
       notify(err instanceof Error ? err.message : "Export failed.", "error");
@@ -158,18 +170,40 @@ export function LeadsPage() {
             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
           />
         </div>
-        <select className="select" style={{ width: 170 }} value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}>
+        <select className="select" style={{ width: 165 }} value={divisionFilter} onChange={(e) => { setDivisionFilter(e.target.value); setPage(1); }}>
+          <option value="all">All Divisions</option>
+          {DIVISIONS.map((d) => (
+            <option key={d} value={d}>{DIVISION_META[d].label}</option>
+          ))}
+        </select>
+        <select className="select" style={{ width: 160 }} value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}>
           <option value="all">All Statuses</option>
           {LEAD_STATUSES.map((s) => (
             <option key={s} value={s}>{LEAD_STATUS_META[s].label}</option>
           ))}
         </select>
-        <select className="select" style={{ width: 210 }} value={serviceFilter} onChange={(e) => { setServiceFilter(e.target.value); setPage(1); }}>
+        <select className="select" style={{ width: 200 }} value={serviceFilter} onChange={(e) => { setServiceFilter(e.target.value); setPage(1); }}>
           <option value="all">All Services</option>
           {SERVICE_OPTION_DEFAULTS.map((s) => (
             <option key={s} value={s}>{s}</option>
           ))}
         </select>
+        <input
+          className="input"
+          type="date"
+          style={{ width: 145 }}
+          aria-label="Filter leads from date"
+          value={dateFrom}
+          onChange={(e) => { setDateFrom(e.target.value); setPage(1); }}
+        />
+        <input
+          className="input"
+          type="date"
+          style={{ width: 145 }}
+          aria-label="Filter leads to date"
+          value={dateTo}
+          onChange={(e) => { setDateTo(e.target.value); setPage(1); }}
+        />
         <select
           className="select"
           style={{ width: 170 }}
@@ -211,6 +245,7 @@ export function LeadsPage() {
                   <th>Lead</th>
                   <th>Contact</th>
                   <th>Company</th>
+                  <th>Division</th>
                   <th>Service</th>
                   <th>Requirements</th>
                   <th>Source</th>
@@ -237,6 +272,11 @@ export function LeadsPage() {
                       <div className="subtle">{lead.phone || ""}</div>
                     </td>
                     <td className="muted">{lead.company || "—"}</td>
+                    <td>
+                      <Badge tone={DIVISION_META[lead.division ?? "parent"].tone}>
+                        {DIVISION_META[lead.division ?? "parent"].shortLabel}
+                      </Badge>
+                    </td>
                     <td>
                       <div style={{ fontWeight: 500 }}>{lead.requiredService}</div>
                       {lead.budgetRange && <div className="subtle">{lead.budgetRange}</div>}
@@ -372,6 +412,7 @@ function CreateLeadModal({
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [company, setCompany] = useState("");
+  const [division, setDivision] = useState<Division>("studio");
   const [requiredService, setRequiredService] = useState<string>(SERVICE_OPTION_DEFAULTS[0]);
   const [budgetRange, setBudgetRange] = useState<string>(BUDGET_OPTION_DEFAULTS[0]);
   const [source, setSource] = useState<LeadSource>("manual");
@@ -390,6 +431,7 @@ function CreateLeadModal({
         email,
         phone,
         company,
+        division,
         requiredService,
         budgetRange,
         source,
@@ -433,6 +475,11 @@ function CreateLeadModal({
         </Field>
         <Field label="Phone">
           <input className="input" value={phone} onChange={(e) => setPhone(e.target.value)} />
+        </Field>
+        <Field label="Division">
+          <select className="select" value={division} onChange={(e) => setDivision(e.target.value as Division)}>
+            {DIVISIONS.map((d) => <option key={d} value={d}>{DIVISION_META[d].label}</option>)}
+          </select>
         </Field>
         <Field label="Required Service *">
           <select className="select" value={requiredService} onChange={(e) => setRequiredService(e.target.value)}>
